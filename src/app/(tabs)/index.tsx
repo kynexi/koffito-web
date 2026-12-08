@@ -6,12 +6,14 @@ import { CafeVisitedCard } from "@/components/home/cafe-visited-card";
 import { NextCoffeeCard } from "@/components/home/next-coffee-card";
 import { Screen, Section } from "@/components/layout";
 import { EmojiAvatar } from "@/components/profile/emoji-avatar";
-import { Button, Card, Header, Icon, IconButton, Text } from "@/components/ui";
+import { AvatarGroup, Button, Header, IconButton, Text } from "@/components/ui";
 import { useEvents } from "@/context/events";
 import { useSession } from "@/context/session";
-import { isUpcoming } from "@/data/events";
+import { getCafeLabel, isLocationHidden, isUpcoming } from "@/data/events";
+import { toAvatarPeople } from "@/data/users";
 import { cn } from "@/lib/cn";
 import { formatRelativeDay, formatTime } from "@/lib/date";
+import type { CoffeeEvent } from "@/types/koffito";
 
 export default function HomePage() {
   const { profile } = useSession();
@@ -29,7 +31,7 @@ export default function HomePage() {
   const openTalks = events
     .filter((event) => !event.joined && isUpcoming(event))
     .sort((a, b) => a.date.getTime() - b.date.getTime())
-    .slice(0, 4);
+    .slice(0, 5);
 
   return (
     <Screen
@@ -54,48 +56,50 @@ export default function HomePage() {
         />
       }
     >
-      <div className={cn("gap-6", visitedCafes.length > 0 && "lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-10")}>
-        <div className="gap-6">
-          {nextEvent && (
-            <NextCoffeeCard
-              event={nextEvent}
-              onClick={() => router.push({ pathname: "/event-details", params: { id: nextEvent.id } })}
-            />
-          )}
+      <div className={cn("gap-8", visitedCafes.length > 0 && "lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-12")}>
+        <div className="gap-6 md:gap-10">
+          {/* Phones keep the app's own card and button. */}
+          <div className="gap-6 md:hidden">
+            {nextEvent && (
+              <NextCoffeeCard
+                event={nextEvent}
+                onClick={() => router.push({ pathname: "/event-details", params: { id: nextEvent.id } })}
+              />
+            )}
+            <Button title="Find coffee talk" size="lg" fullWidth leftIcon="cafe" onClick={() => router.push("/find-coffee-talk")} />
+          </div>
 
-          <div className="md:max-w-sm">
-            <Button
-              title="Find coffee talk"
-              size="lg"
-              fullWidth
-              leftIcon="cafe"
-              onClick={() => router.push("/find-coffee-talk")}
-            />
+          <div className="hidden md:flex">
+            {nextEvent ? <NextTalkHero event={nextEvent} /> : <NoTalkHero />}
           </div>
 
           {openTalks.length > 0 && (
-            <div className="hidden lg:flex">
-              <Section title="Coffee talks you can join" actionLabel="See all" onAction={() => router.push("/find-coffee-talk")}>
-                <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <div className="hidden md:flex">
+              <Section
+                title={nextEvent ? "Other times you can join" : "Coffee talks you can join"}
+                description="The café stays a secret until 24 hours before you meet."
+                actionLabel="Browse all times" onAction={() => router.push("/find-coffee-talk")}>
+                <ul className="border-t border-border">
                   {openTalks.map((event) => (
-                    <Link
-                      key={event.id}
-                      to="/find-coffee-talk"
-                      className="rounded-3xl transition-shadow hover:shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <Card padding="sm" className="gap-3">
-                      <div className="h-10 w-10 items-center justify-center rounded-full bg-secondary">
-                        <Icon name="cafe" size={20} color="on-secondary" />
-                      </div>
-                      <div className="gap-0.5">
-                        <Text variant="label">{capitalize(formatRelativeDay(event.date))}</Text>
-                        <Text variant="caption" tone="muted">
-                          {formatTime(event.date)} · {event.locationHidden === false ? event.cafe.name : "Café revealed 24h before"}
+                    <li key={event.id} className="border-b border-border">
+                      <Link
+                        to="/find-coffee-talk"
+                        className="grid grid-cols-[minmax(0,9rem)_4.5rem_minmax(0,1fr)_auto] items-center gap-4 rounded-xl px-3 py-4 transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        <Text variant="label">{weekday(event.date)}</Text>
+                        <Text variant="label" className="tabular-nums">{formatTime(event.date)}</Text>
+                        <Text tone="muted" numberOfLines={1}>
+                          {event.locationHidden === false ? event.cafe.name : ""}
                         </Text>
-                      </div>
-                    </Card>
-                    </Link>
+                        {/* Only worth saying when it is nearly full. */}
+                        <Text variant="caption" tone="primary">
+                          {event.spotsLeft != null && event.spotsLeft <= 5
+                            ? event.spotsLeft === 1 ? "Last spot" : `${event.spotsLeft} spots left`
+                            : ""}
+                        </Text>
+                      </Link>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </Section>
             </div>
           )}
@@ -119,4 +123,63 @@ export default function HomePage() {
   );
 }
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const weekdayFormatter = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
+const shortWeekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
+const shortMonth = new Intl.DateTimeFormat("en-GB", { month: "short" });
+
+/** "Tomorrow" / "Today" for the next two days, the weekday name after that. */
+function weekday(date: Date) {
+  const relative = formatRelativeDay(date);
+  if (relative === "today" || relative === "tomorrow") return relative.charAt(0).toUpperCase() + relative.slice(1);
+  return weekdayFormatter.format(date);
+}
+
+/** Desktop: the next coffee talk as the page's lead, with a calendar-leaf date. */
+function NextTalkHero({ event }: { event: CoffeeEvent }) {
+  const hidden = isLocationHidden(event);
+  const open = () => router.push({ pathname: "/event-details", params: { id: event.id } });
+
+  return (
+    <section aria-labelledby="next-talk" className="flex-row items-stretch gap-8 rounded-[32px] bg-secondary p-6 lg:p-8">
+      <div aria-hidden className="w-28 items-center justify-center rounded-3xl bg-surface py-4 shadow-soft">
+        <Text variant="label" tone="primary">{shortWeekday.format(event.date)}</Text>
+        <span className="font-heading text-[56px] leading-[60px] text-foreground tabular-nums">{event.date.getDate()}</span>
+        <Text variant="caption" tone="muted">{shortMonth.format(event.date)}</Text>
+      </div>
+
+      <div className="flex-1 justify-center gap-4">
+        <div className="gap-1">
+          <h2 id="next-talk" className="font-heading text-[34px] leading-[40px] tracking-tight text-on-secondary">
+            {weekday(event.date)} at {formatTime(event.date)}
+          </h2>
+          <Text tone="on-secondary">
+            {hidden ? "You'll find out which café 24 hours before." : `At ${getCafeLabel(event)}.`}
+          </Text>
+        </div>
+        <div className="flex-row flex-wrap items-center gap-4">
+          <Button title="See details" onClick={open} />
+          {!hidden && event.participants.length > 0 && (
+            <div className="flex-row items-center gap-2">
+              <AvatarGroup people={toAvatarPeople(event.participants)} size="sm" />
+              <Text variant="caption" tone="on-secondary">
+                {event.participants.length} of {event.maxParticipants} going
+              </Text>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function NoTalkHero() {
+  return (
+    <section className="items-start gap-4 rounded-[32px] bg-secondary p-8">
+      <div className="gap-1">
+        <h2 className="font-heading text-[34px] leading-[40px] tracking-tight text-on-secondary">No coffee talk booked yet</h2>
+        <Text tone="on-secondary">Pick a time that suits you and we'll match you with a small group.</Text>
+      </div>
+      <Button title="Find coffee talk" leftIcon="cafe" onClick={() => router.push("/find-coffee-talk")} />
+    </section>
+  );
+}

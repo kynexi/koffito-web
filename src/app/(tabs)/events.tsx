@@ -5,7 +5,7 @@ import { EventCard } from "@/components/events/event-card";
 import { MissedFeedbackSheet } from "@/components/events/missed-feedback-sheet";
 import { RateExperienceSheet } from "@/components/events/rate-experience-sheet";
 import { Screen } from "@/components/layout";
-import { Chip, EmptyState, Header, useToast } from "@/components/ui";
+import { Chip, EmptyState, Header, Text, useToast } from "@/components/ui";
 import { useEvents } from "@/context/events";
 import { isUpcoming } from "@/data/events";
 import { useAction } from "@/hooks/use-action";
@@ -86,18 +86,25 @@ export default function EventsPage() {
           className="flex-1 justify-center"
         />
       ) : (
-        <div className="gap-4 lg:grid lg:grid-cols-2 lg:items-start 2xl:grid-cols-3">
+        // Desktop reads like an agenda: the date in its own column, the talk beside it.
+        <ol className="flex flex-col gap-4 md:max-w-3xl md:gap-6">
           {visible.map((event, index) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              animateIn={index}
-              onClick={() => router.push({ pathname: "/event-details", params: { id: event.id } })}
-              onConfirm={(happened) => handleConfirm(event.id, happened)}
-              onReview={() => setReviewing(event.id)}
-            />
+            <li key={event.id} className="md:grid md:grid-cols-[4.5rem_minmax(0,1fr)] md:items-start md:gap-5">
+              <div aria-hidden className="hidden items-center pt-2 md:flex">
+                <Text variant="caption" tone="primary">{shortWeekday.format(event.date)}</Text>
+                <span className="font-heading text-[34px] leading-[38px] text-foreground tabular-nums">{event.date.getDate()}</span>
+                <Text variant="caption" tone="muted">{shortMonth.format(event.date)}</Text>
+              </div>
+              <EventCard
+                event={event}
+                animateIn={index}
+                onClick={() => router.push({ pathname: "/event-details", params: { id: event.id } })}
+                onConfirm={(happened) => handleConfirm(event.id, happened)}
+                onReview={() => setReviewing(event.id)}
+              />
+            </li>
           ))}
-        </div>
+        </ol>
       )}
 
       <RateExperienceSheet
@@ -116,3 +123,6 @@ export default function EventsPage() {
     </Screen>
   );
 }
+
+const shortWeekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
+const shortMonth = new Intl.DateTimeFormat("en-GB", { month: "short" });

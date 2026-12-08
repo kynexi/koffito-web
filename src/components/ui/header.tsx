@@ -36,7 +36,7 @@ export function Header({
 }: HeaderProps) {
   // The browser tab shows where you are, like any web app.
   useEffect(() => {
-    document.title = title ? `${title} · Koffito` : "Koffito";
+    document.title = title ? `${title} | Koffito` : "Koffito";
     return () => {
       document.title = "Koffito";
     };

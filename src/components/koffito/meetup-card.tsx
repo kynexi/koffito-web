@@ -43,7 +43,7 @@ export function MeetupCard({ meetup, onClick, onAccept, onDecline, animateIn }: 
           <div className="flex-row items-center gap-1.5">
             <Icon name="location-outline" size={15} color="muted" />
             <Text variant="caption" tone="muted" numberOfLines={1} className="flex-1">
-              {meetup.address ? `${meetup.place} · ${meetup.address}` : meetup.place}
+              {meetup.address ? `${meetup.place}, ${meetup.address}` : meetup.place}
             </Text>
           </div>
           <div className="flex-row items-center gap-1.5">

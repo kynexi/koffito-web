@@ -37,7 +37,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/shadcn/dropdown-menu";
-import { Separator } from "@/components/shadcn/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -77,18 +76,6 @@ const adminNav: NavItem[] = [
   { to: "/create-event", label: "Schedule a coffee talk", icon: CalendarPlus },
 ];
 
-/** Section name in the top bar, for pages that are not in the sidebar themselves. */
-const pageNames: Record<string, string> = {
-  "/settings": "Settings",
-  "/survey-profile-settings": "Edit profile",
-  "/survey": "Interests",
-  "/change-password": "Change password",
-  "/report": "Report a problem",
-  "/event-details": "Coffee talk",
-  "/person": "Profile",
-  "/components": "Components",
-};
-
 const tabPaths = new Set(["/", "/events", "/profile"]);
 
 /**
@@ -97,8 +84,6 @@ const tabPaths = new Set(["/", "/events", "/profile"]);
  */
 export function AppShell() {
   const { pathname } = useLocation();
-  const allNav = [...mainNav, ...cafeNav, ...adminNav];
-  const pageName = allNav.find((item) => item.to === pathname)?.label ?? pageNames[pathname] ?? "Koffito";
 
   return (
     <SidebarProvider
@@ -112,11 +97,6 @@ export function AppShell() {
       </a>
       <AppSidebar />
       <SidebarInset className="min-h-0 overflow-hidden">
-        <header className="hidden h-14 shrink-0 items-center gap-2 border-b border-border px-4 md:flex">
-          <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-1 h-4" />
-          <span className="font-body-bold text-sm text-foreground">{pageName}</span>
-        </header>
         <Outlet />
         {tabPaths.has(pathname) && (
           <div className="md:hidden">
@@ -134,19 +114,13 @@ function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link to="/">
-                <span className="flex aspect-square size-8 items-center justify-center rounded-full bg-secondary text-lg">
-                  ☕
-                </span>
-                <span className="font-heading text-lg text-foreground">Koffito</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarHeader className="flex-row items-center justify-between px-4 pt-5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+        <Link
+          to="/"
+          className="rounded-lg font-heading text-[26px] leading-none tracking-tight text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:hidden">
+          Koffito
+        </Link>
+        <SidebarTrigger className="text-muted-foreground" />
       </SidebarHeader>
 
       <SidebarContent>
@@ -174,7 +148,11 @@ function NavGroup({ label, items }: { label?: string; items: NavItem[] }) {
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.to}>
-              <SidebarMenuButton asChild isActive={pathname === item.to} tooltip={item.label}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.to}
+                tooltip={item.label}
+                className="h-11 gap-3 rounded-2xl px-3 font-body-bold text-[15px] text-muted-foreground hover:text-foreground data-[active=true]:bg-surface data-[active=true]:font-body-bold data-[active=true]:text-foreground data-[active=true]:shadow-soft [&>svg]:size-5 data-[active=true]:[&>svg]:text-primary">
                 <Link to={item.to}>
                   <item.icon />
                   <span>{item.label}</span>
@@ -191,11 +169,13 @@ function NavGroup({ label, items }: { label?: string; items: NavItem[] }) {
 /** The one thing people come back for: when and where their next coffee is. Hidden when collapsed. */
 function NextCoffeeTalk() {
   const { events } = useEvents();
+  const { pathname } = useLocation();
   const next = events
     .filter((event) => event.joined && isUpcoming(event))
     .sort((a, b) => a.date.getTime() - b.date.getTime())[0];
 
-  if (!next) return null;
+  // Home already leads with it.
+  if (!next || pathname === "/") return null;
 
   return (
     <SidebarGroup className="mt-auto group-data-[collapsible=icon]:hidden">

@@ -13,7 +13,9 @@ import {
 } from "@/components/ui";
 import { useEvents } from "@/context/events";
 import { isUpcoming } from "@/data/events";
+import { cn } from "@/lib/cn";
 import { dayKey, formatDate, formatTime } from "@/lib/date";
+import type { CoffeeEvent } from "@/types/koffito";
 import { useAction } from "@/hooks/use-action";
 import { goBack } from "@/lib/navigation";
 
@@ -108,7 +110,12 @@ export default function FindCoffeeTalkPage() {
 
           <div className="gap-3">
             <div className="flex-row items-end justify-between gap-3">
-              <Text variant="heading">Available times</Text>
+              <div className="gap-0.5">
+                <Text variant="heading">Available times</Text>
+                <Text variant="caption" tone="muted" className="hidden md:flex">
+                  Secret cafés are revealed 24 hours before you meet.
+                </Text>
+              </div>
               {!selectedDay && (
                 <Text variant="caption" tone="muted">
                   {visibleEvents.length} option
@@ -124,7 +131,51 @@ export default function FindCoffeeTalkPage() {
                 </Text>
               </Card>
             ) : (
-              <div className="gap-4 xl:grid xl:grid-cols-2 xl:items-start">
+              <>
+              {/* Desktop: a timetable, one line per time. */}
+              <div className="hidden gap-6 md:flex">
+                {groupByDay(visibleEvents).map(([key, dayEvents]) => (
+                  <section key={key} aria-label={dayHeading(dayEvents[0].date)} className="gap-1">
+                    <Text variant="label" tone="primary" className="px-3">
+                      {dayHeading(dayEvents[0].date)}
+                    </Text>
+                    <ul className="border-t border-border">
+                      {dayEvents.map((event) => {
+                        const hidden = event.locationHidden ?? true;
+                        return (
+                          <li
+                            key={event.id}
+                            className={cn(
+                              "grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-3 py-3",
+                              event.joined && "bg-secondary/50",
+                            )}>
+                            <span className="font-heading text-2xl leading-8 text-foreground tabular-nums">{formatTime(event.date)}</span>
+                            <div className="gap-0.5">
+                              <Text variant="label" numberOfLines={1}>
+                                {event.joined ? "You're going" : hidden ? "Secret café" : event.cafe.name}
+                              </Text>
+                              {event.spotsLeft != null && event.spotsLeft <= 5 && !event.joined && (
+                                <Text variant="caption" tone="primary">
+                                  {event.spotsLeft === 1 ? "Last spot" : `${event.spotsLeft} spots left`}
+                                </Text>
+                              )}
+                            </div>
+                            <Button
+                              title={event.joined ? "Cancel" : "Join"}
+                              size="sm"
+                              variant={event.joined ? "outline" : "primary"}
+                              aria-label={`${event.joined ? "Cancel" : "Join"} the ${formatTime(event.date)} coffee talk on ${dayHeading(event.date)}`}
+                              onClick={() => (event.joined ? handleCancel(event.id) : handleJoin(event.id))}
+                            />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+
+              <div className="gap-4 md:hidden">
               {visibleEvents.map((event, index) => {
                 const joined = event.joined;
                 // Blind coffee talks keep the café secret; the others show it straight away.
@@ -184,6 +235,7 @@ export default function FindCoffeeTalkPage() {
                 );
               })}
               </div>
+              </>
             )}
           </div>
           </div>
@@ -191,4 +243,19 @@ export default function FindCoffeeTalkPage() {
       )}
     </Screen>
   );
+}
+
+const dayFormatter = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+/** e.g. "Thursday 10 December" */
+const dayHeading = (date: Date) => dayFormatter.format(date);
+
+/** Events (already sorted by date) grouped per calendar day, in order. */
+function groupByDay(events: CoffeeEvent[]) {
+  const days = new Map<string, CoffeeEvent[]>();
+  for (const event of events) {
+    const key = dayKey(event.date);
+    days.set(key, [...(days.get(key) ?? []), event]);
+  }
+  return [...days];
 }

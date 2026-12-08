@@ -65,7 +65,8 @@ export function ProfileView({ profile, title, action, stats }: ProfileViewProps)
       </div>
 
       {stats && stats.length > 0 && (
-        <Card className="flex-row">
+        // Desktop: plain figures between two rules rather than another card.
+        <Card className="flex-row lg:rounded-none lg:border-y lg:border-border lg:bg-transparent lg:px-0 lg:shadow-none">
           {stats.map((stat) => (
             <div key={stat.label} className="flex-1 items-center gap-0.5">
               <Text variant="title" tone="primary">
@@ -82,12 +83,27 @@ export function ProfileView({ profile, title, action, stats }: ProfileViewProps)
 
       <div className="gap-6">
       <Section title="About me">
-        <Card className="gap-3">
+        <Card className="gap-3 lg:hidden">
           <InfoRow icon="cafe-outline" label={`Favorite coffee: ${profile.favoriteCoffee ?? "still deciding"}`} />
           <InfoRow icon="person-outline" label={`Gender: ${profile.gender ?? "not shared"}`} />
           <InfoRow icon="calendar-outline" label={`Age: ${profile.age ?? "not shared"}`} />
           <InfoRow icon="briefcase-outline" label={`Occupation: ${profile.occupation ?? "not shared"}`} />
         </Card>
+        <dl className="hidden border-t border-border lg:block">
+          {[
+            ["Favorite coffee", profile.favoriteCoffee ?? "Still deciding"],
+            ["Gender", profile.gender],
+            ["Age", profile.age],
+            ["Occupation", profile.occupation],
+          ].map(([term, value]) => (
+            <div key={term} className="grid grid-cols-[10rem_minmax(0,1fr)] border-b border-border py-3">
+              <dt className="font-body-medium text-[15px] text-muted">{term}</dt>
+              <dd className={value ? "font-body-bold text-[15px] text-foreground" : "font-body text-[15px] text-muted"}>
+                {value ?? "Not shared"}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </Section>
 
       {surveyGroups.map((group) => {

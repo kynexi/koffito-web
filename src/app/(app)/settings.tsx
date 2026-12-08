@@ -113,7 +113,7 @@ export default function SettingsPage() {
       </SettingsSection>
 
       <Text variant="caption" tone="muted" className="text-center">
-        Koffito · made with ☕
+        Made with ☕ by the Koffito team
       </Text>
 
       <Modal

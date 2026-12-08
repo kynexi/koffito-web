@@ -40,7 +40,7 @@ export function CafeCarouselCard({ event, width, onClick, onJoin }: CafeCarousel
             <InfoRow
               size="sm"
               icon="calendar-outline"
-              label={`${formatDateTime(event.date)} · ${spotsLeft} spot(s) left`}
+              label={`${formatDateTime(event.date)}, ${spotsLeft === 1 ? "1 spot" : `${spotsLeft} spots`} left`}
             />
           </div>
         </button>

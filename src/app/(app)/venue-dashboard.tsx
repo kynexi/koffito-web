@@ -48,7 +48,7 @@ export default function VenueDashboardPage() {
       accept ? "Could not accept" : "Could not decline",
     );
     if (!ok) return;
-    toast.show({ title: accept ? "Table accepted" : "Declined — we'll find them another café", variant: "success" });
+    toast.show({ title: accept ? "Table accepted" : "Declined. We'll find them another café.", variant: "success" });
     await run(load, "Could not reload reservations");
   };
 
@@ -69,7 +69,7 @@ export default function VenueDashboardPage() {
       {reservations && reservations.length === 0 && (
         <EmptyState emoji="☕" title="No reservations yet" description="Coffee-talk tables at your café show up here." className="flex-1 justify-center" />
       )}
-      <div className="gap-4 lg:grid lg:grid-cols-2 lg:items-start">
+      <div className="gap-4 md:max-w-3xl">
       {reservations?.map((r) => {
         const open = new Date(r.eventAt) > new Date();
         return (
@@ -78,7 +78,7 @@ export default function VenueDashboardPage() {
               <div className="gap-1">
                 <Text variant="label">{when(r.eventAt)}</Text>
                 <Text variant="caption" tone="muted">
-                  {r.venueName} · {r.people} {r.people === 1 ? "person" : "people"}
+                  {r.people} {r.people === 1 ? "person" : "people"} at {r.venueName}
                 </Text>
               </div>
               <Badge label={statusBadge[r.status].label} variant={statusBadge[r.status].variant} />

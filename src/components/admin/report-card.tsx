@@ -29,7 +29,7 @@ export function ReportCard({ report, onClick, animateIn }: ReportCardProps) {
         {report.details}
       </Text>
       <Text variant="caption" tone="muted">
-        {formatDate(report.date)} · by {report.reportedBy}
+        Reported by {report.reportedBy} on {formatDate(report.date)}
       </Text>
     </Card>
   );
