@@ -86,7 +86,7 @@ export default function ComponentsScreen() {
   };
 
   return (
-    <div className="flex-1 bg-background">
+    <div data-rn="" className="flex-1 bg-background">
       <Header
         title="Components"
         subtitle="Koffito UI kit"

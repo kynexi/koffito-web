@@ -33,7 +33,8 @@ export function StateView({ emoji, title, description, circleClassName, action, 
           </Text>
         )}
       </div>
-      {action}
+      {/* Buttons align to the start, so center them with a row. */}
+      {action && <div className="flex-row justify-center">{action}</div>}
     </div>
   );
 }

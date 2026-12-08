@@ -16,10 +16,10 @@ export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
 };
 
 const variantStyles: Record<IconButtonVariant, { base: string; pressed: string; color: ColorToken }> = {
-  primary: { base: "bg-primary", pressed: "group-active:bg-primary-pressed", color: "on-primary" },
-  secondary: { base: "bg-secondary", pressed: "group-active:bg-secondary/80", color: "on-secondary" },
-  surface: { base: "bg-surface shadow-soft", pressed: "group-active:bg-surface-muted", color: "foreground" },
-  ghost: { base: "bg-transparent", pressed: "group-active:bg-primary/10", color: "foreground" },
+  primary: { base: "bg-primary", pressed: "group-hover:bg-primary-pressed group-active:bg-primary-pressed", color: "on-primary" },
+  secondary: { base: "bg-secondary", pressed: "group-hover:bg-secondary/80 group-active:bg-secondary/80", color: "on-secondary" },
+  surface: { base: "bg-surface shadow-soft", pressed: "group-hover:bg-surface-muted group-active:bg-surface-muted", color: "foreground" },
+  ghost: { base: "bg-transparent", pressed: "group-hover:bg-primary/10 group-active:bg-primary/10", color: "foreground" },
 };
 
 const sizeStyles: Record<IconButtonSize, { box: string; icon: number }> = {

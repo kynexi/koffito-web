@@ -28,7 +28,7 @@ export default function PersonPage() {
 
   if (person === undefined) {
     return (
-      <Screen header={<Header title="Profile" onBack={goBack} />}>
+      <Screen header={<Header title="Profile" onBack={goBack} backOnDesktop />}>
         <div className="items-center gap-4 pt-6">
           <Skeleton shape="circle" width={96} />
           <Skeleton width={160} height={28} />
@@ -40,7 +40,7 @@ export default function PersonPage() {
 
   if (!person) {
     return (
-      <Screen header={<Header title="Profile" onBack={goBack} />} contentClassName="flex-1 justify-center">
+      <Screen header={<Header title="Profile" onBack={goBack} backOnDesktop />} contentClassName="flex-1 justify-center">
         <ErrorState
           title="We couldn't find this person"
           description="They may have left the coffee talk."
@@ -54,7 +54,7 @@ export default function PersonPage() {
   const user = userFromCard(person);
 
   return (
-    <Screen header={<Header title={user.name} onBack={goBack} />}>
+    <Screen width="wide" header={<Header title={user.name} onBack={goBack} backOnDesktop />}>
       {/* Same layout as your own profile, minus the edit button. */}
       <ProfileView
         profile={toProfileView(user)}

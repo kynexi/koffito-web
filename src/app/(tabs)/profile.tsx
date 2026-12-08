@@ -19,15 +19,18 @@ export default function ProfilePage() {
   return (
     <Screen
       tabBarInset
+      width="wide"
       header={
         <Header
           title="Profile"
           right={
-            <IconButton
-              icon="settings-outline"
-              aria-label="Settings"
-              onClick={() => router.push("/settings")}
-            />
+            <div className="md:hidden">
+              <IconButton
+                icon="settings-outline"
+                aria-label="Settings"
+                onClick={() => router.push("/settings")}
+              />
+            </div>
           }
         />
       }

@@ -14,6 +14,8 @@ export type ScreenProps = PropsWithChildren<{
   /** Let content run under the status bar (e.g. a hero image). */
   edgeToEdge?: boolean;
   contentClassName?: string;
+  /** `narrow` (default) suits forms and reading; `wide` gives content pages room on desktop. */
+  width?: "narrow" | "wide";
 }>;
 
 /** Space taken by the floating tab bar plus some breathing room. */
@@ -27,6 +29,7 @@ export function Screen({
   tabBarInset = false,
   edgeToEdge = false,
   contentClassName,
+  width = "narrow",
   children,
 }: ScreenProps) {
   const bottomSpace = tabBarInset
@@ -34,13 +37,17 @@ export function Screen({
     : footer
       ? "16px"
       : "calc(env(safe-area-inset-bottom) + 24px)";
-  const content = cn("w-full max-w-xl self-center gap-6 px-5 pt-2", contentClassName);
+  const column = width === "wide" ? "max-w-6xl" : "max-w-xl";
+  const content = cn("w-full self-center gap-6 px-5 pt-2 md:px-8", column, contentClassName);
 
   return (
     <main
+      id="main"
+      tabIndex={-1}
+      data-rn=""
       style={{ paddingTop: header || edgeToEdge ? 0 : "env(safe-area-inset-top)" }}
-      className="flex-1 bg-background">
-      {header && <div className="w-full max-w-xl self-center">{header}</div>}
+      className="flex-1 bg-background outline-none">
+      {header && <div className={cn("w-full self-center md:px-3 md:pt-4", column)}>{header}</div>}
 
       {scroll ? (
         <div className="flex-1 overflow-y-auto overscroll-contain no-scrollbar">
@@ -57,7 +64,7 @@ export function Screen({
       {footer && (
         <div
           style={{ paddingBottom: "max(env(safe-area-inset-bottom), 16px)" }}
-          className="w-full max-w-xl gap-3 self-center bg-background px-5 pt-3">
+          className={cn("w-full gap-3 self-center bg-background px-5 pt-3 md:px-8", column)}>
           {footer}
         </div>
       )}

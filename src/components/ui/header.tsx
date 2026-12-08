@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { cn } from "@/lib/cn";
 import { IconButton } from "./icon-button";
@@ -13,6 +13,8 @@ export type HeaderProps = {
   onBack?: () => void;
   /** Action buttons on the right (e.g. IconButtons). */
   right?: ReactNode;
+  /** Keep the back button on desktop too (detail pages). Elsewhere the sidebar replaces it. */
+  backOnDesktop?: boolean;
   /** Add the top safe-area inset (notched phones). */
   safeArea?: boolean;
   className?: string;
@@ -22,8 +24,29 @@ export type HeaderProps = {
 // exactly the inset (0 in desktop browsers, the notch height on phones).
 const safeTop = "pt-[env(safe-area-inset-top)]";
 
-export function Header({ title, subtitle, size = "compact", onBack, right, safeArea = true, className }: HeaderProps) {
-  const back = onBack && <IconButton icon="chevron-back" aria-label="Go back" variant="surface" onClick={onBack} />;
+export function Header({
+  title,
+  subtitle,
+  size = "compact",
+  onBack,
+  right,
+  backOnDesktop = false,
+  safeArea = true,
+  className,
+}: HeaderProps) {
+  // The browser tab shows where you are, like any web app.
+  useEffect(() => {
+    document.title = title ? `${title} · Koffito` : "Koffito";
+    return () => {
+      document.title = "Koffito";
+    };
+  }, [title]);
+
+  const back = onBack && (
+    <div className={cn(!backOnDesktop && "md:hidden")}>
+      <IconButton icon="chevron-back" aria-label="Go back" variant="surface" onClick={onBack} />
+    </div>
+  );
 
   if (size === "large") {
     return (
@@ -48,7 +71,8 @@ export function Header({ title, subtitle, size = "compact", onBack, right, safeA
     <header className={cn("min-h-14 flex-row items-center gap-3 bg-background px-5 pb-3 pt-2", safeArea && safeTop, className)}>
       {back}
       <div className="flex-1">
-        <Text as="h1" variant="heading" numberOfLines={1}>
+        {/* Desktop has room for a proper page title. */}
+        <Text as="h1" variant="heading" numberOfLines={1} className="md:font-heading md:text-[28px] md:leading-9">
           {title}
         </Text>
         {subtitle && (

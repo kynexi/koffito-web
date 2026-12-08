@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ReportCard, reportStatusConfig } from "@/components/admin/report-card";
 import { Screen } from "@/components/layout";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table";
 import { Badge, BottomSheet, Button, Chip, EmptyState, Header, Text, useToast } from "@/components/ui";
 import { reportReasons } from "@/data/reports";
 import { useAction } from "@/hooks/use-action";
@@ -70,6 +71,7 @@ export default function AdminPage() {
 
   return (
     <Screen
+      width="wide"
       header={<Header title="Reports" subtitle={openCount ? `${openCount} waiting for review` : "All caught up"} onBack={goBack} />}
       contentClassName="gap-4">
       <div className="-mx-5 flex-grow-0 flex-row overflow-x-auto no-scrollbar gap-2 px-5">
@@ -81,9 +83,58 @@ export default function AdminPage() {
       {visible.length === 0 ? (
         <EmptyState emoji="🧹" title="Nothing to review" description="No reports here — the coffee talks are going well." className="flex-1 justify-center" />
       ) : (
-        visible.map((report, index) => (
-          <ReportCard key={report.id} report={report} animateIn={index} onClick={() => setSelectedId(report.id)} />
-        ))
+        <>
+          <div className="gap-4 md:hidden">
+            {visible.map((report, index) => (
+              <ReportCard key={report.id} report={report} animateIn={index} onClick={() => setSelectedId(report.id)} />
+            ))}
+          </div>
+          {/* Desktop: a table you can scan, one click opens the report. */}
+          <div className="hidden overflow-hidden rounded-3xl bg-surface shadow-soft md:flex">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-28 pl-6">Report</TableHead>
+                  <TableHead>Reason</TableHead>
+                  <TableHead>Reported by</TableHead>
+                  <TableHead className="w-36">Sent</TableHead>
+                  <TableHead className="w-36 pr-6">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visible.map((report) => (
+                  <TableRow
+                    key={report.id}
+                    tabIndex={0}
+                    className="cursor-pointer focus-visible:bg-surface-muted focus-visible:outline-none"
+                    onClick={() => setSelectedId(report.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedId(report.id);
+                      }
+                    }}>
+                    <TableCell className="pl-6 font-body-bold">#{report.id.slice(0, 6).toUpperCase()}</TableCell>
+                    <TableCell>
+                      <span className="font-body-bold">{report.reason}</span>
+                      {report.details && <span className="block max-w-md truncate text-muted-foreground">{report.details}</span>}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{report.reportedBy}</TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">{formatDate(report.date)}</TableCell>
+                    <TableCell className="pr-6">
+                      <Badge
+                        label={reportStatusConfig[report.status].label}
+                        variant={reportStatusConfig[report.status].variant}
+                        icon={reportStatusConfig[report.status].icon}
+                        className="w-fit"
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
 
       <BottomSheet visible={!!selected} onClose={() => setSelectedId(null)} title={selected ? `Report #${selected.id.slice(0, 6).toUpperCase()}` : undefined}>

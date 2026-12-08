@@ -56,7 +56,7 @@ export function Card({
         <div
           role="button"
           tabIndex={0}
-          className="press-scale cursor-pointer [--press-scale:0.98] has-[button:active]:transform-none"
+          className="press-scale cursor-pointer rounded-3xl [--press-scale:0.98] has-[button:active]:transform-none [&>div]:transition-shadow hover:[&>div]:shadow-raised"
           onClick={(event) => {
             if (fromNestedControl(event.target, event.currentTarget)) return;
             onClick();
