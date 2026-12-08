@@ -55,6 +55,7 @@ export default function FindCoffeeTalkPage() {
 
   return (
     <Screen
+      width="wide"
       header={
         <Header
           title="Find coffee talk"
@@ -82,7 +83,8 @@ export default function FindCoffeeTalkPage() {
             </Card>
           )}
 
-          <div className="gap-3">
+          <div className="gap-6 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-10">
+          <div className="gap-3 lg:sticky lg:top-0">
             <div className="gap-1">
               <Text variant="heading">Choose a date</Text>
               <Text variant="caption" tone="muted">
@@ -122,7 +124,8 @@ export default function FindCoffeeTalkPage() {
                 </Text>
               </Card>
             ) : (
-              visibleEvents.map((event, index) => {
+              <div className="gap-4 xl:grid xl:grid-cols-2 xl:items-start">
+              {visibleEvents.map((event, index) => {
                 const joined = event.joined;
                 // Blind coffee talks keep the café secret; the others show it straight away.
                 const hidden = event.locationHidden ?? true;
@@ -179,8 +182,10 @@ export default function FindCoffeeTalkPage() {
                     </div>
                   </Card>
                 );
-              })
+              })}
+              </div>
             )}
+          </div>
           </div>
         </div>
       )}

@@ -25,6 +25,8 @@ export type ApiStats = { coffeeTalks: number; cafesVisited: number; peopleMet: n
 export type ApiMe = ApiProfileCard & {
   stats: ApiStats;
   isAdmin: boolean;
+  /** Cafés this user works at; non-empty → café dashboard. */
+  venues?: { id: string; name: string }[];
   onboarded: boolean;
   settings: { notificationsEnabled: boolean; remindersEnabled: boolean };
 };

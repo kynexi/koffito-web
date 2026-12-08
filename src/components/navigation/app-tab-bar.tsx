@@ -15,7 +15,7 @@ export function AppTabBar() {
   const navigate = useNavigate();
 
   return (
-    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 items-center">
+    <nav data-rn="" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 items-center">
       <TabBar
         items={tabs}
         activeKey={pathname}

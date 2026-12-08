@@ -21,7 +21,11 @@ type SessionContextValue = {
   profile: Profile;
   me: ApiMe | null;
   isAdmin: boolean;
-  signIn: (email: string, password: string) => Promise<Result>;
+  /** `mfaToken` set → the account has 2FA; finish with verifyMfa(). */
+  signIn: (email: string, password: string) => Promise<Result & { mfaToken?: string }>;
+  verifyMfa: (mfaToken: string, code: string) => Promise<Result>;
+  /** After Google sent the browser back: the refresh cookie is set, pick the session up. */
+  completeOAuth: () => Promise<Result>;
   /** Creates the account; the user then confirms their email before signing in. */
   signUp: (email: string, password: string, firstName: string) => Promise<Result & { needsEmailConfirmation: boolean }>;
   /** Signs in with the link from the confirmation email. */
@@ -79,8 +83,29 @@ export function SessionProvider({ children }: PropsWithChildren) {
       profile: me ? profileFromMe(me, email) : emptyProfile,
       signIn: async (address, password) => {
         try {
-          await auth.login(address.trim(), password);
+          const challenge = await auth.login(address.trim(), password);
           setEmail(address.trim().toLowerCase());
+          if (challenge) return { error: null, mfaToken: challenge.mfaToken };
+          await loadMe();
+          return { error: null };
+        } catch (error) {
+          return { error: asError(error) };
+        }
+      },
+      verifyMfa: async (mfaToken, code) => {
+        try {
+          await auth.verifyMfa(mfaToken, code.trim());
+          await loadMe();
+          return { error: null };
+        } catch (error) {
+          return { error: asError(error) };
+        }
+      },
+      completeOAuth: async () => {
+        try {
+          if (!(await refreshSession())) {
+            return { error: new ApiError(401, "invalid_refresh", "Google sign-in didn't finish. Try again.") };
+          }
           await loadMe();
           return { error: null };
         } catch (error) {

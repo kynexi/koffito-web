@@ -25,6 +25,7 @@
     --color-error: 178 77 70;
     --color-error-soft: 248 225 222;
     --color-overlay: 42 26 16;
+    --color-sidebar: 246 238 228;
     --avatar-tone-0: #F4D3B8;
     --avatar-tone-1: #EBC9A9;
     --avatar-tone-2: #E8D5C0;
@@ -56,6 +57,7 @@
       --color-error: 229 138 130;
       --color-error-soft: 68 41 42;
       --color-overlay: 14 10 8;
+      --color-sidebar: 36 28 24;
       --avatar-tone-0: #5A3F30;
       --avatar-tone-1: #4E3A2C;
       --avatar-tone-2: #5C4433;
@@ -94,7 +96,7 @@
    * so any Tailwind utility still wins. Applied inside #root and inside Koffito portals
    * (dialogs, drawers) only — shadcn/Radix internals elsewhere are untouched.
    */
-  :where(#root, [data-koffito]) :where(div, button, a, label, form, section, nav, header, main, footer, ul, li) {
+  :where([data-rn], [data-rn] :is(div, button, a, label, form, section, nav, header, main, footer, ul, li), [data-koffito] :is(div, button, a, label, form, section, nav, header, main, footer, ul, li)) {
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -105,13 +107,13 @@
     box-sizing: border-box;
   }
 
-  :where(#root, [data-koffito]) :where(span) {
+  :where([data-rn] span, [data-koffito] span) {
     white-space: pre-wrap;
     overflow-wrap: break-word;
     min-width: 0;
   }
 
-  :where(#root, [data-koffito]) :where(button) {
+  :where([data-rn] button, [data-koffito] button) {
     background: transparent;
     border: 0;
     padding: 0;

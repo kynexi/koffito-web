@@ -28,6 +28,8 @@ export class ApiError extends Error {
 }
 
 type Session = { access_token: string; expires_in: number };
+/** Login's answer for accounts with two-factor sign-in: no session until a code is sent. */
+type MfaChallenge = { mfa_required: true; mfa_token: string };
 
 let accessToken: string | null = null;
 let onSignedOut: (() => void) | null = null;
@@ -71,6 +73,10 @@ function friendlyMessage(code: string | undefined, fallback: string) {
       return "We can't reach Koffito right now. Try again shortly.";
     case "validation_error":
       return "Some details don't look right.";
+    case "invalid_mfa_code":
+      return "That code didn't work. Check your authenticator app and try again.";
+    case "invalid_token":
+      return "That took too long. Log in again.";
     default:
       return fallback;
   }
@@ -136,8 +142,35 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
 // --- auth ---------------------------------------------------------------------------------------
 
 export const auth = {
-  async login(email: string, password: string) {
-    storeSession(await api<Session>("/auth/login", { method: "POST", body: { email, password }, auth: false }));
+  /** Signs in, or returns the challenge token when the account needs an authenticator code. */
+  async login(email: string, password: string): Promise<{ mfaToken: string } | null> {
+    const result = await api<Session | MfaChallenge>("/auth/login", {
+      method: "POST",
+      body: { email, password },
+      auth: false,
+    });
+    // Never store a challenge as if it were a session.
+    if ("mfa_required" in result) return { mfaToken: result.mfa_token };
+    storeSession(result);
+    return null;
+  },
+  async verifyMfa(mfaToken: string, code: string) {
+    storeSession(
+      await api<Session>("/auth/mfa/verify", { method: "POST", body: { mfa_token: mfaToken, code }, auth: false }),
+    );
+  },
+  mfaSetup() {
+    return api<{ secret: string; otpauth_uri: string }>("/auth/mfa/setup", { method: "POST" });
+  },
+  async mfaEnable(code: string) {
+    storeSession(await api<Session>("/auth/mfa/enable", { method: "POST", body: { code } }));
+  },
+  async oauthProviders() {
+    return (await api<{ providers: string[] }>("/auth/oauth/providers", { auth: false })).providers;
+  },
+  /** Full-page redirect to Google; it comes back to /oauth-callback (or /login on failure). */
+  signInWithGoogle() {
+    window.location.assign(`${BASE}/auth/oauth/google/start`);
   },
   register(email: string, password: string, firstName: string) {
     return api("/auth/register", {

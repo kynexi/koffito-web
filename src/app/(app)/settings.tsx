@@ -67,6 +67,17 @@ export default function SettingsPage() {
         />
       </SettingsSection>
 
+      {!!me?.venues?.length && (
+        <SettingsSection title="Your café">
+          <SettingsRow
+            icon="cafe-outline"
+            label="Reservations"
+            description={me.venues.map((venue) => venue.name).join(", ")}
+            onClick={() => router.push("/venue")}
+          />
+        </SettingsSection>
+      )}
+
       {isAdmin && (
         <SettingsSection title="Admin">
           <SettingsRow

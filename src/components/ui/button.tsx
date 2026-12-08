@@ -20,11 +20,11 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "childre
 };
 
 const variantStyles: Record<ButtonVariant, { base: string; pressed: string; color: ColorToken & TextTone }> = {
-  primary: { base: "bg-primary", pressed: "group-active:bg-primary-pressed", color: "on-primary" },
-  secondary: { base: "bg-secondary", pressed: "group-active:bg-secondary/80", color: "on-secondary" },
-  outline: { base: "border-2 border-primary/40", pressed: "group-active:bg-primary/10", color: "primary" },
-  ghost: { base: "bg-transparent", pressed: "group-active:bg-primary/10", color: "primary" },
-  destructive: { base: "bg-error", pressed: "group-active:bg-error/85", color: "on-primary" },
+  primary: { base: "bg-primary", pressed: "group-hover:bg-primary-pressed group-active:bg-primary-pressed", color: "on-primary" },
+  secondary: { base: "bg-secondary", pressed: "group-hover:bg-secondary/80 group-active:bg-secondary/80", color: "on-secondary" },
+  outline: { base: "border-2 border-primary/40", pressed: "group-hover:bg-primary/10 group-active:bg-primary/10", color: "primary" },
+  ghost: { base: "bg-transparent", pressed: "group-hover:bg-primary/10 group-active:bg-primary/10", color: "primary" },
+  destructive: { base: "bg-error", pressed: "group-hover:bg-error/90 group-active:bg-error/85", color: "on-primary" },
 };
 
 const sizeStyles: Record<ButtonSize, { container: string; gap: string; text: string; icon: number }> = {

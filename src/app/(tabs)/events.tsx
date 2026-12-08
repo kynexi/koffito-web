@@ -62,10 +62,11 @@ export default function EventsPage() {
   return (
     <Screen
       tabBarInset
+      width="wide"
       header={
         <Header
           size="large"
-          title="Events"
+          title="My coffee talks"
           subtitle="Your coffee talks, all in one place"
         />
       }
@@ -85,7 +86,7 @@ export default function EventsPage() {
           className="flex-1 justify-center"
         />
       ) : (
-        <>
+        <div className="gap-4 lg:grid lg:grid-cols-2 lg:items-start 2xl:grid-cols-3">
           {visible.map((event, index) => (
             <EventCard
               key={event.id}
@@ -96,7 +97,7 @@ export default function EventsPage() {
               onReview={() => setReviewing(event.id)}
             />
           ))}
-        </>
+        </div>
       )}
 
       <RateExperienceSheet

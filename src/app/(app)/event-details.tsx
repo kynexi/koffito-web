@@ -1,6 +1,8 @@
 import { router, useLocalSearchParams } from "@/lib/router";
 import { useState } from "react";
 
+import { useIsMobile } from "@/hooks/use-mobile";
+
 import { EventHero } from "@/components/events/event-hero";
 import { InfoRow } from "@/components/events/info-row";
 import { LocationCountdown } from "@/components/events/location-countdown";
@@ -38,13 +40,14 @@ export default function EventDetailsPage() {
 
   const [cancelOpen, setCancelOpen] = useState(false);
   const [peopleOpen, setPeopleOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const event = getEvent(id);
   const cafe = event?.cafe ?? visitedCafes.find((item) => item.id === cafeId);
 
   if (!cafe && loading) {
     return (
-      <Screen header={<Header title="Coffee talk" onBack={goBack} />}>
+      <Screen header={<Header title="Coffee talk" onBack={goBack} backOnDesktop />}>
         <Skeleton height={300} className="-mx-5 rounded-none" />
         <SkeletonText lines={3} />
       </Screen>
@@ -54,7 +57,7 @@ export default function EventDetailsPage() {
   if (!cafe) {
     return (
       <Screen
-        header={<Header title="Coffee talk" onBack={goBack} />}
+        header={<Header title="Coffee talk" onBack={goBack} backOnDesktop />}
         contentClassName="flex-1 justify-center"
       >
         <ErrorState
@@ -123,7 +126,15 @@ export default function EventDetailsPage() {
     );
 
   return (
-    <Screen edgeToEdge footer={footer} contentClassName="px-0 pt-0">
+    <Screen
+      edgeToEdge
+      width="wide"
+      // Desktop shows the action next to the details instead of pinned to the bottom.
+      footer={isMobile ? footer : undefined}
+      contentClassName="px-0 pt-0 md:pt-6">
+      <div className="gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
+      <div className="gap-6">
+      <div className="md:overflow-hidden md:rounded-[32px]">
       <EventHero
         photo={cafe.photo}
         hidden={hidden}
@@ -153,8 +164,9 @@ export default function EventDetailsPage() {
           </div>
         )}
       </EventHero>
+      </div>
 
-      <div className="gap-6 px-5">
+      <div className="gap-6 px-5 md:px-0">
         {/* Faces and headcount stay hidden until the café is revealed. */}
         {event && !hidden && (
           <PeopleGoing
@@ -177,7 +189,10 @@ export default function EventDetailsPage() {
               : cafe.description}
           </Text>
         </div>
+      </div>
+      </div>
 
+      <div className="gap-4 px-5 md:px-0 lg:sticky lg:top-0">
         <Card className="gap-3">
           {event && (
             <InfoRow
@@ -212,6 +227,8 @@ export default function EventDetailsPage() {
             </>
           )}
         </Card>
+        {!isMobile && footer}
+      </div>
       </div>
 
       <BottomSheet

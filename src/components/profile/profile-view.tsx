@@ -47,7 +47,9 @@ export function ProfileView({ profile, title, action, stats }: ProfileViewProps)
   const personality = findSurveyOption("personality", profile.survey.personality?.[0] ?? "");
 
   return (
-    <>
+    // Desktop: who they are on the left (stays in view), what they like on the right.
+    <div className="gap-6 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="gap-6 lg:sticky lg:top-0">
       <div className="items-center gap-3">
         <EmojiAvatar emoji={profile.avatar} size="xl" />
         <div className="items-center gap-1">
@@ -76,7 +78,9 @@ export function ProfileView({ profile, title, action, stats }: ProfileViewProps)
           ))}
         </Card>
       )}
+      </div>
 
+      <div className="gap-6">
       <Section title="About me">
         <Card className="gap-3">
           <InfoRow icon="cafe-outline" label={`Favorite coffee: ${profile.favoriteCoffee ?? "still deciding"}`} />
@@ -101,6 +105,7 @@ export function ProfileView({ profile, title, action, stats }: ProfileViewProps)
           </Section>
         );
       })}
-    </>
+      </div>
+    </div>
   );
 }
