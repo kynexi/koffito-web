@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/brand/glyph";
 import { router } from "@/lib/router";
 import { type PropsWithChildren, useState } from "react";
 
@@ -95,7 +96,7 @@ export default function ComponentsScreen() {
           <IconButton
             icon="notifications-outline"
             aria-label="Show toast"
-            onClick={() => toast.show({ title: "Hello there ☕", message: "This is an info toast." })}
+            onClick={() => toast.show({ title: "Hello there", message: "This is an info toast." })}
           />
         }
       />
@@ -142,7 +143,7 @@ export default function ComponentsScreen() {
             <Avatar name="Maya" emoji={maya.emoji} size="xl" status="online" />
             <Avatar name="Sam" size="lg" status="away" />
             <Avatar name="Alex Kim" size="md" status="busy" />
-            <Avatar name="Jo" size="sm" badge={<Text>☕</Text>} />
+            <Avatar name="Jo" size="sm" badge={<Glyph emoji="☕" size={14} />} />
             <Avatar name="Riley" size="xs" />
           </div>
           <AvatarGroup people={meetups[1].participants} size="md" />
@@ -224,7 +225,7 @@ export default function ComponentsScreen() {
           <UserCard
             user={maya}
             animateIn={0}
-            primaryAction={{ title: "Let's grab coffee", onClick: () => toast.show({ title: "Invite sent ☕", variant: "success" }) }}
+            primaryAction={{ title: "Let's grab coffee", onClick: () => toast.show({ title: "Invite sent", variant: "success" }) }}
           />
           <UserCard user={sam} variant="compact" animateIn={1} primaryAction={{ title: "Say hi", variant: "secondary" }} />
         </Section>

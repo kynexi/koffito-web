@@ -57,8 +57,8 @@ export function ProfileView({ profile, title, action, stats }: ProfileViewProps)
           {profile.occupation && <Text tone="muted">{profile.occupation}</Text>}
         </div>
         <div className="flex-row flex-wrap justify-center gap-2">
-          {personality && <Badge label={`${personality.emoji} ${personality.label.split(" (")[0]}`} variant="primary" />}
-          {meetup && <Badge label={`${meetup.emoji} ${meetup.label.split(" (")[0]}`} />}
+          {personality && <Badge glyph={personality.emoji} label={personality.label.split(" (")[0]} variant="primary" />}
+          {meetup && <Badge glyph={meetup.emoji} label={meetup.label.split(" (")[0]} />}
         </div>
         {/* Buttons align to the start, so center them with a row. */}
         {action && <div className="flex-row justify-center">{action}</div>}

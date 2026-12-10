@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/brand/glyph";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
@@ -53,7 +54,7 @@ export function Avatar({ name, emoji, source, size = "md", status, badge, classN
     <div role="img" aria-label={status ? `${name}, ${status}` : name} style={{ width: px, height: px }} className={className}>
       {emoji ? (
         <div style={circle} className="items-center justify-center rounded-full">
-          <Text style={{ fontSize: px * 0.5, lineHeight: `${px * 0.66}px` }}>{emoji}</Text>
+          <Glyph emoji={emoji} size={Math.round(px * 0.46)} strokeWidth={1.8} className="text-foreground/80" />
         </div>
       ) : source ? (
         <img

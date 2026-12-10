@@ -96,7 +96,7 @@ export default function LoginPage() {
     return (
       <Screen
         header={<Header title="" onBack={() => setMfaToken(null)} />}
-        contentClassName="gap-8 pt-4">
+        contentClassName="gap-8 pt-4 md:justify-center md:pb-16">
         <AuthHero emoji="🔐" title="One more step" subtitle="Enter the 6-digit code from your authenticator app." />
         <Input
           label="Code"
@@ -118,7 +118,7 @@ export default function LoginPage() {
   return (
     <Screen
       header={<Header title="" onBack={router.canGoBack() ? router.back : undefined} />}
-      contentClassName="gap-8 pt-4">
+      contentClassName="gap-8 pt-4 md:justify-center md:pb-16">
       <AuthHero emoji="👋" title="Welcome back" subtitle="Your next coffee chat is waiting for you." />
 
       <div className="gap-4">

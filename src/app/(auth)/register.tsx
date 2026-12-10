@@ -77,9 +77,12 @@ export default function RegisterPage() {
           onBack={router.canGoBack() ? router.back : undefined}
         />
       }
-      contentClassName="gap-8 pt-4"
+      contentClassName="gap-8 pt-4 md:justify-center md:pb-16"
     >
       <AuthHero
+        emoji="✨"
+        tone="latte"
+        shape="blob"
         title="Create your account"
         subtitle="A few details and you're ready for your first coffee talk."
       />

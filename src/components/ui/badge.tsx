@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/brand/glyph";
 import { cn } from "@/lib/cn";
 import type { ColorToken } from "@/theme/tokens";
 import { Icon, type IconName } from "./icon";
@@ -9,6 +10,8 @@ export type BadgeProps = {
   label: string;
   variant?: BadgeVariant;
   icon?: IconName;
+  /** Stored emoji key, drawn as its line icon. */
+  glyph?: string;
   /** Small colored dot before the label. */
   dot?: boolean;
   className?: string;
@@ -22,13 +25,14 @@ const variantStyles: Record<BadgeVariant, { container: string; dot: string; colo
   error: { container: "bg-error-soft", dot: "bg-error", color: "error" },
 };
 
-export function Badge({ label, variant = "neutral", icon, dot = false, className }: BadgeProps) {
+export function Badge({ label, variant = "neutral", icon, glyph, dot = false, className }: BadgeProps) {
   const styles = variantStyles[variant];
 
   return (
     <div className={cn("flex-row items-center gap-1 self-start rounded-full px-2.5 py-1", styles.container, className)}>
       {dot && <div className={cn("h-1.5 w-1.5 rounded-full", styles.dot)} />}
       {icon && <Icon name={icon} size={13} color={styles.color} />}
+      {glyph && <Glyph emoji={glyph} size={13} className={`text-${styles.color}`} />}
       <Text variant="caption" tone={styles.color} className="font-body-bold text-xs">
         {label}
       </Text>

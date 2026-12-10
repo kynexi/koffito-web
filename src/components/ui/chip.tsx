@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/brand/glyph";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
@@ -59,7 +60,7 @@ export function Chip({
           <Icon name="checkmark-circle" size={sizing.icon} color="on-primary" />
         </span>
       )}
-      {emoji && <Text className={sizing.text}>{emoji}</Text>}
+      {emoji && <Glyph emoji={emoji} size={sizing.icon} className={selected ? "text-on-primary" : "text-foreground"} />}
       {icon && <Icon name={icon} size={sizing.icon} color={selected ? "on-primary" : "foreground"} />}
       <Text variant="label" tone={selected ? "on-primary" : "default"} className={cn("font-body-medium", sizing.text)}>
         {label}

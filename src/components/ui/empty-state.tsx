@@ -21,7 +21,7 @@ export function EmptyState({
       emoji={emoji}
       title={title}
       description={description}
-      circleClassName="bg-secondary"
+      tone="matcha"
       action={action && <Button size="md" {...action} />}
       className={className}
     />

@@ -1,12 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="alternate icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#FBF6EF" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1E1714" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F7F1E8" />
     <title>Koffito</title>
+    <script>
+      // Apply the saved theme before first paint, so dark mode never flashes light.
+      try {
+        if (localStorage.getItem("koffito-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#18120F");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

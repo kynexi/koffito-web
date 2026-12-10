@@ -1,37 +1,31 @@
-
+import { Spot, type ShapeName, type Tone } from "@/components/brand/shapes";
 import { Text } from "@/components/ui";
 
 export type AuthHeroProps = {
+  /** Stored emoji key for the illustration (drawn as a line icon, never as an emoji). */
   emoji?: string;
   title: string;
   subtitle: string;
   size?: "md" | "lg";
+  tone?: Tone;
+  shape?: ShapeName;
 };
 
-/** Emoji badge + title block shared by the welcome and auth screens. */
-export function AuthHero({ emoji = "☕", title, subtitle, size = "md" }: AuthHeroProps) {
+/** Big bold title with a small illustration on the right, shared by the auth screens. */
+export function AuthHero({ emoji = "☕", title, subtitle, size = "md", tone = "matcha", shape = "scallop" }: AuthHeroProps) {
   const large = size === "lg";
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-[25px] duration-300">
-      <div className="items-center gap-4">
-        <div
-          className={
-            large
-              ? "h-36 w-36 items-center justify-center rounded-full bg-secondary"
-              : "h-20 w-20 items-center justify-center rounded-full bg-secondary"
-          }>
-          <Text className={large ? "text-[64px] leading-[80px]" : "text-[36px] leading-[48px]"}>{emoji}</Text>
-        </div>
-        <div className="items-center gap-2">
-          <Text as="h1" variant={large ? "display" : "title"} className="text-center">
-            {title}
-          </Text>
-          <Text tone="muted" className="max-w-xs text-center">
-            {subtitle}
-          </Text>
-        </div>
+    <div className="flex-row items-center justify-between gap-6 animate-in fade-in slide-in-from-bottom-[25px] duration-300">
+      <div className="flex-1 gap-3">
+        <Text as="h1" className={large ? "font-display text-[52px] leading-[1]" : "font-display text-[40px] leading-[1.05] md:text-[48px]"}>
+          {title}
+        </Text>
+        <Text tone="muted" className="max-w-sm text-[17px] leading-relaxed">
+          {subtitle}
+        </Text>
       </div>
+      <Spot emoji={emoji} tone={tone} shape={shape} size={large ? 120 : 92} className="hidden min-[400px]:flex" />
     </div>
   );
 }

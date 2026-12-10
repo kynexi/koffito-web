@@ -2,24 +2,42 @@ import { useSyncExternalStore } from "react";
 
 import { type ColorScheme, palette, shadows } from "./tokens";
 
-const query = "(prefers-color-scheme: dark)";
+/**
+ * Light is the default. People can switch to dark with the theme toggle; the choice is kept in
+ * localStorage and applied as `data-theme` on <html> (index.html applies it before first paint).
+ */
+const STORAGE_KEY = "koffito-theme";
+const listeners = new Set<() => void>();
 
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
+function readScheme(): ColorScheme {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
-/**
- * Colors and shadows are CSS variables (see index.css) that follow the system scheme,
- * so most components never need this. It exists for the few spots that need raw values.
- */
-export function useKoffitoTheme() {
-  const scheme: ColorScheme = useSyncExternalStore(
-    subscribe,
-    () => (window.matchMedia(query).matches ? "dark" : "light"),
-    () => "light",
-  );
+export function setColorScheme(scheme: ColorScheme) {
+  document.documentElement.dataset.theme = scheme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", palette[scheme].background);
+  try {
+    localStorage.setItem(STORAGE_KEY, scheme);
+  } catch {
+    // Private mode or storage disabled: the choice just lasts for this visit.
+  }
+  listeners.forEach((listener) => listener());
+}
 
-  return { scheme, colors: palette[scheme], shadows: shadows[scheme] };
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  return () => listeners.delete(onChange);
+}
+
+/** Current scheme plus raw token values, for the few spots that need them in JS. */
+export function useKoffitoTheme() {
+  const scheme = useSyncExternalStore(subscribe, readScheme, () => "light" as const);
+
+  return {
+    scheme,
+    colors: palette[scheme],
+    shadows: shadows[scheme],
+    setScheme: setColorScheme,
+    toggle: () => setColorScheme(scheme === "dark" ? "light" : "dark"),
+  };
 }

@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/brand/glyph";
 
 import { Icon, Text } from "@/components/ui";
 import type { SurveyOption } from "@/data/survey";
@@ -41,7 +42,11 @@ export function OptionList({ options, selected, onChange, max }: OptionListProps
               active ? "border-primary bg-secondary" : "border-transparent bg-surface",
               disabled && "opacity-50",
             )}>
-            {option.emoji && <Text className="text-[24px] leading-[32px]">{option.emoji}</Text>}
+            {option.emoji && (
+              <div className={cn("h-10 w-10 items-center justify-center rounded-full", active ? "bg-accent-soft text-accent-strong" : "bg-surface-muted text-foreground")}>
+                <Glyph emoji={option.emoji} size={20} />
+              </div>
+            )}
             <Text variant="label" tone={active ? "on-secondary" : "default"} className="flex-1">
               {option.label}
             </Text>

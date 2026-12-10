@@ -144,7 +144,7 @@ export default function SurveyPage() {
         >
           <div className="items-center gap-2">
             <Text variant="heading">
-              Hi, {profile.firstName || "there"}! 👋
+              Hi, {profile.firstName || "there"}!
             </Text>
             <AvatarPicker value={avatar} onChange={setAvatar} />
           </div>

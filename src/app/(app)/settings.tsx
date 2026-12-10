@@ -6,13 +6,15 @@ import {
   SettingsRow,
   SettingsSection,
 } from "@/components/settings/settings-section";
-import { Header, Modal, Text, useToast } from "@/components/ui";
+import { Header, Modal, useToast } from "@/components/ui";
 import { useSession } from "@/context/session";
 import { goBack } from "@/lib/navigation";
+import { useKoffitoTheme } from "@/theme/theme-provider";
 
 export default function SettingsPage() {
   const { signOut, me, updateSettings, isAdmin } = useSession();
   const toast = useToast();
+  const { scheme, setScheme } = useKoffitoTheme();
 
   // Shown immediately, saved in the background; flips back if the save fails.
   const [notifications, setNotifications] = useState(me?.settings.notificationsEnabled ?? true);
@@ -53,6 +55,12 @@ export default function SettingsPage() {
       </SettingsSection>
 
       <SettingsSection title="Preferences">
+        <SettingsRow
+          icon="eye-outline"
+          label="Dark mode"
+          description="Light is the default"
+          toggle={{ value: scheme === "dark", onChange: (dark) => setScheme(dark ? "dark" : "light") }}
+        />
         <SettingsRow
           icon="notifications-outline"
           label="Notifications"
@@ -111,10 +119,6 @@ export default function SettingsPage() {
           onClick={() => setSignOutOpen(true)}
         />
       </SettingsSection>
-
-      <Text variant="caption" tone="muted" className="text-center">
-        Koffito · made with ☕
-      </Text>
 
       <Modal
         visible={signOutOpen}

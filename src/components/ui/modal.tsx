@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/brand/glyph";
 import type { PropsWithChildren } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/shadcn/dialog";
@@ -56,7 +57,7 @@ export function Modal({
           {(emoji || icon) && (
             <div className="h-16 w-16 items-center justify-center rounded-full bg-secondary">
               {emoji ? (
-                <Text className="text-3xl leading-10">{emoji}</Text>
+                <Glyph emoji={emoji} size={28} className="text-on-secondary" />
               ) : (
                 icon && <Icon name={icon} size={28} color="on-secondary" />
               )}

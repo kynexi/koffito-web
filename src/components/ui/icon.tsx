@@ -13,7 +13,7 @@ export type IconProps = {
 
 const tokenNames = new Set([
   "background", "surface", "surface-muted", "primary", "primary-pressed", "on-primary",
-  "secondary", "on-secondary", "accent", "foreground", "muted", "border", "success",
+  "secondary", "on-secondary", "accent", "accent-strong", "accent-soft", "on-accent", "panel", "on-panel", "foreground", "muted", "border", "success",
   "success-soft", "warning", "warning-soft", "error", "error-soft", "overlay",
 ]);
 

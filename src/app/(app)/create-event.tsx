@@ -62,7 +62,7 @@ export default function CreateEventPage() {
     }, "Could not create the coffee talk");
     setSaving(false);
     if (!ok) return;
-    toast.show({ title: "Coffee talk created!", message: `See you at ${cafe.name} ☕`, variant: "success" });
+    toast.show({ title: "Coffee talk created!", message: `See you at ${cafe.name}.`, variant: "success" });
     goBack();
   };
 
@@ -105,7 +105,7 @@ export default function CreateEventPage() {
 
       <Card variant="filled" className="flex-row items-center gap-3">
         <div className="flex-1 gap-0.5">
-          <Text variant="label">Keep the café a surprise 🤫</Text>
+          <Text variant="label">Keep the café a surprise</Text>
           <Text variant="caption" tone="muted">
             Guests only see the location shortly before the meetup.
           </Text>

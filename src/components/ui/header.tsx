@@ -58,7 +58,7 @@ export function Header({
           </div>
         )}
         <div className="gap-1">
-          <Text as="h1" variant="display">
+          <Text as="h1" variant="display" className="font-display text-[42px] leading-[1.02] md:text-[64px]">
             {title}
           </Text>
           {subtitle && <Text tone="muted">{subtitle}</Text>}
@@ -72,7 +72,7 @@ export function Header({
       {back}
       <div className="flex-1">
         {/* Desktop has room for a proper page title. */}
-        <Text as="h1" variant="heading" numberOfLines={1} className="md:font-heading md:text-[28px] md:leading-9">
+        <Text as="h1" variant="heading" numberOfLines={1} className="md:font-display md:text-[40px] md:leading-[1.1]">
           {title}
         </Text>
         {subtitle && (

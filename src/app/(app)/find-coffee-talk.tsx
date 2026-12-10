@@ -1,4 +1,7 @@
+import { LockKeyhole } from "lucide-react";
 import { useState } from "react";
+
+import { Shape, type ShapeName } from "@/components/brand/shapes";
 
 import { AvailabilityCalendar } from "@/components/home/availability-calendar";
 import { Screen } from "@/components/layout";
@@ -7,7 +10,6 @@ import {
   Card,
   EmptyState,
   Header,
-  Icon,
   Text,
   useToast,
 } from "@/components/ui";
@@ -16,6 +18,13 @@ import { isUpcoming } from "@/data/events";
 import { dayKey, formatDate, formatTime } from "@/lib/date";
 import { useAction } from "@/hooks/use-action";
 import { goBack } from "@/lib/navigation";
+
+const tileLooks: { card: string; shape: ShapeName; fill: string }[] = [
+  { card: "bg-accent-soft text-foreground", shape: "scallop", fill: "rgb(var(--color-accent) / 0.3)" },
+  { card: "bg-secondary text-on-secondary", shape: "blob", fill: "rgb(var(--color-primary) / 0.3)" },
+  { card: "bg-panel text-on-panel", shape: "clover", fill: "rgb(var(--color-accent) / 0.3)" },
+  { card: "bg-primary text-on-primary", shape: "arch", fill: "rgb(var(--color-on-primary) / 0.18)" },
+];
 
 export default function FindCoffeeTalkPage() {
   const { events, joinEvent, leaveEvent } = useEvents();
@@ -108,13 +117,10 @@ export default function FindCoffeeTalkPage() {
 
           <div className="gap-3">
             <div className="flex-row items-end justify-between gap-3">
-              <Text variant="heading">Available times</Text>
-              {!selectedDay && (
-                <Text variant="caption" tone="muted">
-                  {visibleEvents.length} option
-                  {visibleEvents.length === 1 ? "" : "s"}
-                </Text>
-              )}
+              <div className="gap-0.5">
+                <Text variant="heading" className="font-display text-[26px] leading-8">Available times</Text>
+                <Text tone="muted">Mystery cafés are revealed a day before you meet.</Text>
+              </div>
             </div>
 
             {visibleEvents.length === 0 ? (
@@ -137,38 +143,35 @@ export default function FindCoffeeTalkPage() {
                     className={joined ? "border border-primary" : undefined}
                   >
                     <div className="gap-4">
-                      <div className="h-32 overflow-hidden rounded-2xl">
-                        <img className="object-cover"
-                          src={event.cafe.photo}
-                          alt={hidden ? "Blurred photo of the mystery café" : `Photo of ${event.cafe.name}`}
-                          style={{ width: "100%", height: "100%", filter: hidden ? "blur(25px)" : undefined }}
-                        />
-                        {hidden && (
-                        <div className="absolute inset-0 items-center justify-center bg-black/20">
-                          <div className="flex-row items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5">
-                            <Icon
-                              name="lock-closed"
-                              size={14}
-                              color="primary"
-                            />
-                            <Text variant="caption">Revealed 24h before</Text>
-                          </div>
+                      {/* Mystery talks get an illustrated tile instead of a blurred photo. */}
+                      {hidden ? (
+                        <div className={`h-32 flex-row items-end justify-between overflow-hidden rounded-2xl p-4 ${tileLooks[index % tileLooks.length].card}`}>
+                          <Shape
+                            shape={tileLooks[index % tileLooks.length].shape}
+                            fill={tileLooks[index % tileLooks.length].fill}
+                            className="absolute -right-8 -top-10 size-36"
+                          />
+                          <span className="relative font-display text-[44px] leading-none">{formatTime(event.date)}</span>
+                          <LockKeyhole aria-label="Café not revealed yet" size={20} className="relative mb-1" />
                         </div>
-                        )}
-                      </div>
+                      ) : (
+                        <div className="h-32 overflow-hidden rounded-2xl">
+                          <img className="object-cover" src={event.cafe.photo} alt={`Photo of ${event.cafe.name}`} style={{ width: "100%", height: "100%" }} />
+                        </div>
+                      )}
 
                       <div className="flex-row items-center justify-between gap-3">
-                        <div className="flex-1 gap-1">
-                          <Text variant="heading">
-                            {formatDate(event.date)}
-                          </Text>
-                        </div>
-                        <div className="items-end gap-0.5">
-                          <Text variant="label">{formatTime(event.date)}</Text>
-                          <Text variant="caption" tone="muted">
-                            {hidden ? "Location locked" : event.cafe.name}
-                          </Text>
-                        </div>
+                        <Text variant="heading" className="font-display text-[24px]">
+                          {formatDate(event.date)}
+                        </Text>
+                        {!hidden && (
+                          <div className="items-end gap-0.5">
+                            <Text variant="label">{formatTime(event.date)}</Text>
+                            <Text variant="caption" tone="muted">
+                              {event.cafe.name}
+                            </Text>
+                          </div>
+                        )}
                       </div>
 
                       <Button

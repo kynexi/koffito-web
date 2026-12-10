@@ -25,7 +25,7 @@ export function ErrorState({
       emoji={emoji}
       title={title}
       description={description}
-      circleClassName="bg-error-soft"
+      tone="latte"
       action={
         onRetry && (
           <Button title={retryLabel} variant="outline" leftIcon="refresh" loading={retrying} onClick={onRetry} />

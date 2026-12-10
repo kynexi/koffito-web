@@ -1,24 +1,31 @@
 /**
  * Koffito design tokens — the single source of truth for colors, radii, shadows and motion.
- * Colors are exposed to NativeWind as CSS variables by `KoffitoThemeProvider`
- * (see `tailwind.config.js`), and to JS via `useKoffitoTheme()`.
+ * Colors are CSS variables in `src/index.css` (light by default, dark under `data-theme="dark"`),
+ * exposed to Tailwind in `tailwind.config.js` and to JS via `useKoffitoTheme()`.
  */
 
 export type ColorScheme = "light" | "dark";
 
 const light = {
-  background: "#FBF6EF",
-  surface: "#FFFDF9",
-  "surface-muted": "#F3EAE0",
-  primary: "#9A5B34",
-  "primary-pressed": "#7E4A2A",
-  "on-primary": "#FFFDF9",
-  secondary: "#F4D3B8",
-  "on-secondary": "#5A3622",
-  accent: "#C8664A",
-  foreground: "#3B2A20",
-  muted: "#7A6A5F",
-  border: "#EADFD3",
+  background: "#F7F1E8",
+  surface: "#FFFCF7",
+  "surface-muted": "#EEE4D6",
+  primary: "#A0623A",
+  "primary-pressed": "#804C2C",
+  "on-primary": "#FFFCF7",
+  secondary: "#F0D6BE",
+  "on-secondary": "#4A2C1C",
+  /** Matcha green: the one accent that sits next to the coffee browns. */
+  accent: "#5F8A4B",
+  "accent-strong": "#466B36",
+  "accent-soft": "#DDE9CD",
+  "on-accent": "#FFFCF7",
+  /** Espresso panel (welcome screen, highlight cards). */
+  panel: "#3B2418",
+  "on-panel": "#F7ECDE",
+  foreground: "#2E1E15",
+  muted: "#736256",
+  border: "#E6DACB",
   success: "#4F8259",
   "success-soft": "#E3F0E3",
   warning: "#9C6F1E",
@@ -29,15 +36,20 @@ const light = {
 };
 
 const dark: typeof light = {
-  background: "#1E1714",
-  surface: "#2A211C",
-  "surface-muted": "#362B24",
-  primary: "#D49A6A",
-  "primary-pressed": "#E2B089",
-  "on-primary": "#2A1A10",
-  secondary: "#5A3F30",
-  "on-secondary": "#F6DCC6",
-  accent: "#E0896C",
+  background: "#18120F",
+  surface: "#241C17",
+  "surface-muted": "#322720",
+  primary: "#DEA573",
+  "primary-pressed": "#EAB98C",
+  "on-primary": "#23160E",
+  secondary: "#4A3427",
+  "on-secondary": "#F6DEC8",
+  accent: "#A0C47A",
+  "accent-strong": "#B8D696",
+  "accent-soft": "#2C3924",
+  "on-accent": "#18120F",
+  panel: "#281E18",
+  "on-panel": "#F7ECDE",
   foreground: "#F5EBE0",
   muted: "#B8A89A",
   border: "#3E322A",
@@ -57,8 +69,8 @@ export type ThemeColors = Record<ColorToken, string>;
 
 /** Warm tones for avatar initials fallbacks. */
 export const avatarTones = {
-  light: ["#F4D3B8", "#EBC9A9", "#E8D5C0", "#F2C6B4", "#DCCBB2"],
-  dark: ["#5A3F30", "#4E3A2C", "#5C4433", "#553A35", "#4A4030"],
+  light: ["#F0D6BE", "#DDE9CD", "#E8D5C0", "#F2C6B4", "#E4DCEB"],
+  dark: ["#5A3F30", "#3A4A2E", "#5C4433", "#553A35", "#433A4E"],
 } as const;
 
 export const radii = {

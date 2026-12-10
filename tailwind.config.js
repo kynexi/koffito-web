@@ -3,7 +3,7 @@ import animate from "tailwindcss-animate";
 import plugin from "tailwindcss/plugin";
 
 // Color values live in src/index.css as CSS variables (light + dark), the same
-// tokens as src/theme/tokens.ts, so every color switches with the system scheme.
+// tokens as src/theme/tokens.ts, so every color switches with the chosen theme.
 const colorTokens = [
   "background",
   "surface",
@@ -14,6 +14,11 @@ const colorTokens = [
   "secondary",
   "on-secondary",
   "accent",
+  "accent-strong",
+  "accent-soft",
+  "on-accent",
+  "panel",
+  "on-panel",
   "foreground",
   "muted",
   "border",
@@ -87,6 +92,13 @@ export default {
         ".font-body-medium": { fontFamily: "Nunito, system-ui, sans-serif", fontWeight: "600" },
         ".font-body-bold": { fontFamily: "Nunito, system-ui, sans-serif", fontWeight: "700" },
         ".font-heading": { fontFamily: "Nunito, system-ui, sans-serif", fontWeight: "800" },
+        // Display face for big headlines and the wordmark.
+        ".font-display": {
+          fontFamily: "'Bricolage Grotesque Variable', Nunito, system-ui, sans-serif",
+          fontWeight: "800",
+          letterSpacing: "-0.035em",
+          fontVariationSettings: "'opsz' 96",
+        },
       });
     }),
   ],

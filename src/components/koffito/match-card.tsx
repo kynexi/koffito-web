@@ -1,4 +1,7 @@
+import { Coffee, MapPin } from "lucide-react";
 import { useState } from "react";
+
+import { Glyph } from "@/components/brand/glyph";
 
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/avatar";
@@ -41,7 +44,7 @@ export function MatchCard({
         <div style={{ height: PHOTO_HEIGHT }} className="bg-secondary">
           {user.emoji ? (
             <div className="flex-1 items-center justify-center">
-              <Text className="text-[64px] leading-[76px]">{user.emoji}</Text>
+              <Glyph emoji={user.emoji} size={72} strokeWidth={1.5} className="text-on-secondary" />
             </div>
           ) : (
             <div className="flex-1 items-center justify-center">
@@ -56,9 +59,12 @@ export function MatchCard({
               {user.age ? `${user.name}, ${user.age}` : user.name}
             </Text>
             {(distance || user.location) && (
-              <Text variant="caption" className="text-white/85">
-                📍 {distance ?? user.location}
-              </Text>
+              <div className="flex-row items-center gap-1 text-white/85">
+                <MapPin aria-hidden size={14} />
+                <Text variant="caption" className="text-white/85">
+                  {distance ?? user.location}
+                </Text>
+              </div>
             )}
           </div>
 
@@ -69,7 +75,7 @@ export function MatchCard({
               "pointer-events-none absolute inset-0 items-center justify-center opacity-0",
               pulses > 0 && "animate-[koffito-cup-pulse_620ms_ease-out]",
             )}>
-            <Text className="text-[72px] leading-[88px]">☕</Text>
+            <Coffee size={80} strokeWidth={1.6} className="text-white" />
           </div>
         </div>
 

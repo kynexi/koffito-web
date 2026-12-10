@@ -17,11 +17,11 @@ export function Section({ title, description, actionLabel, onAction, className, 
     <div className={cn("gap-3", className)}>
       <div className="flex-row items-end justify-between gap-3">
         <div className="flex-1 gap-0.5">
-          <Text variant="heading">
+          <Text variant="heading" className="font-display text-[26px] leading-8">
             {title}
           </Text>
           {description && (
-            <Text variant="caption" tone="muted">
+            <Text tone="muted">
               {description}
             </Text>
           )}

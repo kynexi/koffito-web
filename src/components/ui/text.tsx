@@ -25,12 +25,12 @@ export type TextProps = HTMLAttributes<HTMLSpanElement> & {
 };
 
 const variantClasses: Record<TextVariant, string> = {
-  display: "font-heading text-[34px] leading-[40px] tracking-tight",
-  title: "font-heading text-[26px] leading-[32px]",
+  display: "font-display text-[36px] leading-[40px]",
+  title: "font-display text-[28px] leading-[32px]",
   heading: "font-body-bold text-xl leading-7",
   body: "font-body text-base leading-6",
   label: "font-body-bold text-[15px] leading-5",
-  caption: "font-body-medium text-[13px] leading-[18px]",
+  caption: "font-body-medium text-[14px] leading-[20px]",
 };
 
 const toneClasses: Record<TextTone, string> = {
