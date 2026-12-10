@@ -5,7 +5,7 @@ import { EventCard } from "@/components/events/event-card";
 import { MissedFeedbackSheet } from "@/components/events/missed-feedback-sheet";
 import { RateExperienceSheet } from "@/components/events/rate-experience-sheet";
 import { Screen } from "@/components/layout";
-import { Chip, EmptyState, Header, useToast } from "@/components/ui";
+import { EmptyState, Header, useToast } from "@/components/ui";
 import { useEvents } from "@/context/events";
 import { isUpcoming } from "@/data/events";
 import { useAction } from "@/hooks/use-action";
@@ -70,11 +70,22 @@ export default function EventsPage() {
           subtitle="Your coffee talks, all in one place"
         />
       }
-      contentClassName="gap-4">
-      <div className="flex-row gap-2">
-        {filters.map((item) => (
-          <Chip key={item.key} label={item.label} selected={filter === item.key} onClick={() => setFilter(item.key)} />
-        ))}
+      contentClassName="gap-6">
+      <div role="tablist" className="flex-row self-start rounded-full border border-border bg-surface p-1.5">
+        {filters.map((item) => {
+          const active = filter === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setFilter(item.key)}
+              className={`h-11 justify-center rounded-full px-6 font-body-bold text-base transition-colors duration-300 ${active ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>
+              {item.label}
+            </button>
+          );
+        })}
       </div>
 
       {visible.length === 0 ? (

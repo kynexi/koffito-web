@@ -29,8 +29,8 @@ const variantClasses: Record<TextVariant, string> = {
   title: "font-display text-[28px] leading-[32px]",
   heading: "font-body-bold text-xl leading-7",
   body: "font-body text-base leading-6",
-  label: "font-body-bold text-[15px] leading-5",
-  caption: "font-body-medium text-[14px] leading-[20px]",
+  label: "font-body-bold text-[0.95rem] leading-snug",
+  caption: "font-body-medium text-sm",
 };
 
 const toneClasses: Record<TextTone, string> = {

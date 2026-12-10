@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AuthHero } from "@/components/auth/auth-hero";
 import { AuthSwitchLink } from "@/components/auth/auth-switch-link";
 import { Screen } from "@/components/layout";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { Button, Header, Input } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { useSession } from "@/context/session";
@@ -139,6 +140,7 @@ export default function RegisterPage() {
           loading={loading}
           onClick={handleRegister}
         />
+        <GoogleSignIn label="Sign up with Google" />
         <AuthSwitchLink
           prompt="Already have an account?"
           actionLabel="Log in"

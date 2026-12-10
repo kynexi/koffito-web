@@ -4,7 +4,6 @@ import { Outlet } from "react-router";
 import { CardSlider } from "@/components/brand/card-slider";
 import { Logo } from "@/components/brand/logo";
 import { Shape, type ShapeName, Sparkle, Spot, Squiggle, type Tone } from "@/components/brand/shapes";
-import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { cn } from "@/lib/cn";
 
 type Step = { title: string; text: string; icon: LucideIcon; tone: Tone; shape: ShapeName; card: string };
@@ -90,9 +89,6 @@ export function AuthLayout() {
       </aside>
 
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="absolute right-4 top-[max(env(safe-area-inset-top),16px)] z-20 md:right-8 md:top-8">
-          <ThemeToggle />
-        </div>
         <Outlet />
       </div>
     </div>

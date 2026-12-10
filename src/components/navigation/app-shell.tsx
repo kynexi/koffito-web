@@ -13,7 +13,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 
 import {
@@ -60,9 +60,9 @@ import { formatRelativeDay, formatTime } from "@/lib/date";
 import { Glyph } from "@/components/brand/glyph";
 import { Logo } from "@/components/brand/logo";
 import { Shape, Sparkle } from "@/components/brand/shapes";
-import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { cn } from "@/lib/cn";
 import { AppTabBar } from "./app-tab-bar";
+import { CommandPalette, CommandPaletteTrigger, useCommandPaletteShortcut } from "./command-palette";
 
 type NavItem = { to: string; label: string; icon: LucideIcon };
 
@@ -92,6 +92,11 @@ const pageNames: Record<string, string> = {
   "/components": "Components",
 };
 
+const moreNav: NavItem[] = [
+  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/report", label: "Report a problem", icon: LifeBuoy },
+];
+
 const tabPaths = new Set(["/", "/events", "/profile"]);
 
 /**
@@ -100,7 +105,10 @@ const tabPaths = new Set(["/", "/events", "/profile"]);
  */
 export function AppShell() {
   const { pathname } = useLocation();
-  const allNav = [...mainNav, ...cafeNav, ...adminNav];
+  const allNav = [...mainNav, ...cafeNav, ...adminNav, ...moreNav];
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  useCommandPaletteShortcut(openPalette);
   const pageName = allNav.find((item) => item.to === pathname)?.label ?? pageNames[pathname] ?? "Koffito";
 
   return (
@@ -116,10 +124,11 @@ export function AppShell() {
       <AppSidebar />
       <SidebarInset className="min-h-0 overflow-hidden">
         {/* No breadcrumb text here: the page's own big title says where you are. */}
-        <header aria-label={pageName} className="hidden h-16 shrink-0 items-center justify-between px-5 md:flex">
-          <SidebarTrigger className="-ml-1 size-9 rounded-full" />
-          <ThemeToggle />
+        <header aria-label={pageName} className="hidden h-[72px] shrink-0 items-center gap-4 px-5 md:flex lg:px-8">
+          <SidebarTrigger className="-ml-1 size-10 rounded-full" />
+          <CommandPaletteTrigger onOpen={openPalette} />
         </header>
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         <Outlet />
         {tabPaths.has(pathname) && (
           <div className="md:hidden">
@@ -150,8 +159,8 @@ function AppSidebar() {
         <NavGroup items={mainNav} />
         {venues.length > 0 && <NavGroup divided items={cafeNav} />}
         {isAdmin && <NavGroup divided items={adminNav} />}
-        <SidebarDoodle />
-        <NextCoffeeTalk />
+        <NavGroup divided items={moreNav} />
+        <SidebarBottom />
       </SidebarContent>
 
       <SidebarFooter className="p-3">
@@ -176,7 +185,7 @@ function NavGroup({ divided = false, items }: { divided?: boolean; items: NavIte
         </div>
       )}
       <SidebarGroupContent>
-        <SidebarMenu className="gap-1.5">
+        <SidebarMenu className="gap-1">
           {items.map((item) => {
             const active = pathname === item.to;
             return (
@@ -185,12 +194,12 @@ function NavGroup({ divided = false, items }: { divided?: boolean; items: NavIte
                   asChild
                   isActive={active}
                   tooltip={item.label}
-                  className="group/nav h-[52px] gap-3 rounded-full py-1.5 pl-1.5 pr-4 font-body-medium text-[17px] text-foreground/85 hover:bg-surface-muted data-[active=true]:bg-foreground data-[active=true]:font-body-bold data-[active=true]:text-background data-[active=true]:hover:bg-foreground data-[active=true]:hover:text-background group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:!p-0.5">
+                  className="group/nav h-[48px] gap-3 rounded-full py-1.5 pl-1.5 pr-4 font-body-medium text-[17px] text-foreground/85 hover:bg-surface-muted data-[active=true]:bg-foreground data-[active=true]:font-body-bold data-[active=true]:text-background data-[active=true]:hover:bg-foreground data-[active=true]:hover:text-background group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:!p-0.5">
                   <Link to={item.to}>
                     {/* Icon bubble: round at rest, morphs into a tilted pebble on hover, matcha when active. */}
                     <span
                       className={cn(
-                        "flex size-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover/nav:rotate-[-8deg] group-hover/nav:rounded-[14px]",
+                        "flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover/nav:rotate-[-8deg] group-hover/nav:rounded-[14px]",
                         active ? "bg-accent text-on-accent" : "bg-surface text-foreground shadow-soft",
                       )}>
                       <item.icon className="size-5" strokeWidth={2} />
@@ -208,47 +217,49 @@ function NavGroup({ divided = false, items }: { divided?: boolean; items: NavIte
   );
 }
 
-/** Quiet illustration at the bottom of the sidebar: a few brand shapes around a steaming cup. */
-function SidebarDoodle() {
-  return (
-    <div aria-hidden className="pointer-events-none relative mx-4 mt-auto min-h-0 max-h-40 flex-1 basis-40 overflow-hidden group-data-[collapsible=icon]:hidden">
-      <Shape shape="arch" tone="latte" className="absolute bottom-0 left-2 size-28" />
-      <Shape shape="scallop" tone="matcha" className="koffito-spin-slow absolute bottom-10 right-4 size-24" />
-      <Sparkle className="koffito-twinkle absolute left-[46%] top-2 size-5 text-accent" />
-      <Sparkle className="koffito-twinkle absolute right-1 top-[45%] size-3 text-primary [animation-delay:800ms]" />
-      <svg viewBox="0 0 64 64" className="absolute bottom-3 left-9 size-16 text-foreground" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path className="koffito-steam" d="M26 26c-4-4 4-7 0-12M36 26c-4-4 4-7 0-12" stroke="currentColor" strokeWidth="3" />
-        <path d="M12 31h34v6a13 13 0 0 1-13 13h-8a13 13 0 0 1-13-13z" stroke="currentColor" strokeWidth="3.5" fill="rgb(var(--color-surface))" />
-        <path d="M46 34h3a5 5 0 0 1 0 10h-4" stroke="currentColor" strokeWidth="3.5" />
-      </svg>
-    </div>
-  );
-}
-
-/** The one thing people come back for: when and where their next coffee is. Hidden when collapsed. */
-function NextCoffeeTalk() {
+/** Shapes that sit on top of the next-coffee card (or on a little shelf when there's no card). */
+function SidebarBottom() {
   const { events } = useEvents();
   const { pathname } = useLocation();
   const next = events
     .filter((event) => event.joined && isUpcoming(event))
     .sort((a, b) => a.date.getTime() - b.date.getTime())[0];
-
   // Home already shows it front and centre.
-  if (!next || pathname === "/") return null;
+  const showCard = !!next && pathname !== "/";
 
   return (
-    <SidebarGroup className="shrink-0 px-3 group-data-[collapsible=icon]:hidden">
-      <Link
-        to={`/event-details?id=${encodeURIComponent(next.id)}`}
-        className="relative flex flex-col gap-1 overflow-hidden rounded-[22px] bg-panel p-4 text-on-panel transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-accent/30" />
-        <span className="font-body-medium text-sm opacity-80">Your next coffee</span>
-        <span className="font-display text-xl leading-tight">
-          {capitalize(formatRelativeDay(next.date))}, {formatTime(next.date)}
-        </span>
-        {!isLocationHidden(next) && <span className="truncate font-body text-sm opacity-80">{next.cafe.name}</span>}
-      </Link>
-    </SidebarGroup>
+    <div className="mt-auto shrink-0 px-3 pb-1 group-data-[collapsible=icon]:hidden">
+      {/* The cluster stands on the card's top edge and tucks slightly behind it, so nothing floats. */}
+      <div aria-hidden className="pointer-events-none relative -mb-3 h-[100px] [@media(max-height:780px)]:hidden">
+        <Shape shape="arch" tone="latte" className="absolute bottom-0 left-2 h-[88px] w-[76px]" />
+        <svg viewBox="0 0 64 64" className="absolute bottom-4 left-[22px] h-11 w-11 text-foreground" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path className="koffito-steam" d="M26 26c-4-4 4-7 0-12M36 26c-4-4 4-7 0-12" stroke="currentColor" strokeWidth="3" />
+          <path d="M12 31h34v6a13 13 0 0 1-13 13h-8a13 13 0 0 1-13-13z" stroke="currentColor" strokeWidth="3.5" fill="rgb(var(--color-surface))" />
+          <path d="M46 34h3a5 5 0 0 1 0 10h-4" stroke="currentColor" strokeWidth="3.5" />
+        </svg>
+        <Shape shape="scallop" tone="matcha" className="koffito-spin-slow absolute bottom-0 left-[38%] h-[60px] w-[60px]" />
+        <Shape shape="pebble" tone="caramel" className="koffito-float absolute bottom-0 right-14 h-9 w-9" />
+        <span className="absolute bottom-0 right-3 h-[52px] w-[30px] rounded-t-full bg-panel/85" />
+        <span className="koffito-float absolute bottom-[60px] right-[18px] h-4 w-4 rounded-full bg-accent [animation-delay:1.2s]" />
+        <Sparkle className="koffito-twinkle absolute left-[44%] top-0 size-5 text-accent" />
+        <Sparkle className="koffito-twinkle absolute right-20 top-6 size-3 text-primary [animation-delay:800ms]" />
+      </div>
+
+      {showCard ? (
+        <Link
+          to={`/event-details?id=${encodeURIComponent(next.id)}`}
+          className="relative z-10 flex flex-col gap-1 overflow-hidden rounded-[22px] bg-panel p-4 text-on-panel transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span aria-hidden className="absolute -right-6 -top-6 size-20 rounded-full bg-accent/30" />
+          <span className="font-body-medium text-sm opacity-80">Your next coffee</span>
+          <span className="font-display text-xl leading-tight">
+            {capitalize(formatRelativeDay(next.date))}, {formatTime(next.date)}
+          </span>
+          {!isLocationHidden(next) && <span className="truncate font-body text-sm opacity-80">{next.cafe.name}</span>}
+        </Link>
+      ) : (
+        <div aria-hidden className="relative z-10 h-3 rounded-full bg-border" />
+      )}
+    </div>
   );
 }
 

@@ -37,8 +37,12 @@ export function Screen({
     : footer
       ? "16px"
       : "calc(env(safe-area-inset-bottom) + 24px)";
-  const column = width === "wide" ? "max-w-6xl" : "max-w-xl";
-  const content = cn("w-full self-center gap-6 px-5 pt-2 md:px-8", column, contentClassName);
+  const column = width === "wide" ? "max-w-[74rem]" : "max-w-2xl";
+  const content = cn("w-full self-center gap-8 px-5 pt-2 md:px-8 lg:px-10", column, contentClassName);
+
+  // Phones pin the main action to the bottom; wider screens keep it right under the content,
+  // so it never floats far away from the form it belongs to.
+  const inlineFooter = footer && <div className="hidden w-full max-w-md gap-3 pb-8 md:flex">{footer}</div>;
 
   return (
     <main
@@ -47,24 +51,26 @@ export function Screen({
       data-rn=""
       style={{ paddingTop: header || edgeToEdge ? 0 : "env(safe-area-inset-top)" }}
       className="flex-1 bg-background outline-none">
-      {header && <div className={cn("w-full self-center md:px-3 md:pt-4", column)}>{header}</div>}
+      {header && <div className={cn("w-full self-center md:px-3 md:pt-2 lg:px-5", column)}>{header}</div>}
 
       {scroll ? (
         <div className="flex-1 overflow-y-auto overscroll-contain no-scrollbar">
           <div style={{ paddingBottom: bottomSpace }} className={cn("grow", content)}>
             {children}
+            {inlineFooter}
           </div>
         </div>
       ) : (
         <div style={{ paddingBottom: bottomSpace }} className={cn("flex-1", content)}>
           {children}
+          {inlineFooter}
         </div>
       )}
 
       {footer && (
         <div
           style={{ paddingBottom: "max(env(safe-area-inset-bottom), 16px)" }}
-          className={cn("w-full gap-3 self-center bg-background px-5 pt-3 md:px-8", column)}>
+          className={cn("w-full gap-3 self-center bg-background px-5 pt-3 md:hidden", column)}>
           {footer}
         </div>
       )}

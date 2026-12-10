@@ -1,20 +1,27 @@
 import { router } from "@/lib/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Screen } from "@/components/layout";
 import {
+  SettingsHeading,
   SettingsRow,
   SettingsSection,
 } from "@/components/settings/settings-section";
 import { Header, Modal, useToast } from "@/components/ui";
 import { useSession } from "@/context/session";
 import { goBack } from "@/lib/navigation";
-import { useKoffitoTheme } from "@/theme/theme-provider";
+import { AppearancePicker } from "@/components/settings/appearance-picker";
 
 export default function SettingsPage() {
   const { signOut, me, updateSettings, isAdmin } = useSession();
   const toast = useToast();
-  const { scheme, setScheme } = useKoffitoTheme();
+
+  // "Appearance" in the search palette links straight to the theme picker.
+  useEffect(() => {
+    if (window.location.hash === "#appearance") {
+      document.getElementById("appearance")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
 
   // Shown immediately, saved in the background; flips back if the save fails.
   const [notifications, setNotifications] = useState(me?.settings.notificationsEnabled ?? true);
@@ -30,7 +37,14 @@ export default function SettingsPage() {
   };
 
   return (
-    <Screen header={<Header title="Settings" onBack={goBack} />}>
+    <Screen width="wide" header={<Header title="Settings" onBack={goBack} />}>
+      <section id="appearance" className="scroll-mt-6 gap-3">
+        <SettingsHeading title="Appearance" description="Light is the default. Your choice is remembered on this device." />
+        <AppearancePicker />
+      </section>
+
+      <div className="gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="gap-6">
       <SettingsSection title="Account">
         <SettingsRow
           icon="person-outline"
@@ -54,13 +68,34 @@ export default function SettingsPage() {
         />
       </SettingsSection>
 
-      <SettingsSection title="Preferences">
+      {!!me?.venues?.length && (
+        <SettingsSection title="Your café">
+          <SettingsRow
+            icon="cafe-outline"
+            label="Reservations"
+            description={me.venues.map((venue) => venue.name).join(", ")}
+            onClick={() => router.push("/venue")}
+          />
+        </SettingsSection>
+      )}
+      <SettingsSection title="Help and session">
         <SettingsRow
-          icon="eye-outline"
-          label="Dark mode"
-          description="Light is the default"
-          toggle={{ value: scheme === "dark", onChange: (dark) => setScheme(dark ? "dark" : "light") }}
+          icon="flag-outline"
+          label="Report a problem"
+          description="Tell us what went wrong"
+          onClick={() => router.push("/report")}
         />
+        <SettingsRow
+          icon="log-out-outline"
+          label="Log out"
+          tone="error"
+          onClick={() => setSignOutOpen(true)}
+        />
+      </SettingsSection>
+      </div>
+
+      <div className="gap-6">
+      <SettingsSection title="Preferences">
         <SettingsRow
           icon="notifications-outline"
           label="Notifications"
@@ -74,17 +109,6 @@ export default function SettingsPage() {
           toggle={{ value: reminders, onChange: saveToggle("reminders", setReminders) }}
         />
       </SettingsSection>
-
-      {!!me?.venues?.length && (
-        <SettingsSection title="Your café">
-          <SettingsRow
-            icon="cafe-outline"
-            label="Reservations"
-            description={me.venues.map((venue) => venue.name).join(", ")}
-            onClick={() => router.push("/venue")}
-          />
-        </SettingsSection>
-      )}
 
       {isAdmin && (
         <SettingsSection title="Admin">
@@ -103,22 +127,9 @@ export default function SettingsPage() {
         </SettingsSection>
       )}
 
-      <SettingsSection title="Support">
-        <SettingsRow
-          icon="flag-outline"
-          label="Report a problem"
-          onClick={() => router.push("/report")}
-        />
-      </SettingsSection>
 
-      <SettingsSection title="Session">
-        <SettingsRow
-          icon="log-out-outline"
-          label="Log out"
-          tone="error"
-          onClick={() => setSignOutOpen(true)}
-        />
-      </SettingsSection>
+      </div>
+      </div>
 
       <Modal
         visible={signOutOpen}

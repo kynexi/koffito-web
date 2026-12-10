@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { AuthHero } from "@/components/auth/auth-hero";
 import { AuthSwitchLink } from "@/components/auth/auth-switch-link";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { Screen } from "@/components/layout";
 import { Button, Header, Input, Text } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { useSession } from "@/context/session";
-import { auth } from "@/lib/api";
 import { useLocalSearchParams } from "@/lib/router";
 import { isValid, validateEmail, validateRequired } from "@/lib/validation";
 
@@ -24,10 +24,8 @@ export default function LoginPage() {
   // Set once the password was right on an account with two-factor sign-in.
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const [code, setCode] = useState("");
-  const [google, setGoogle] = useState(false);
 
   useEffect(() => {
-    void auth.oauthProviders().then((providers) => setGoogle(providers.includes("google")), () => {});
     // Google sign-in of a 2FA account comes back with the challenge in the fragment.
     const fromGoogle = new URLSearchParams(window.location.hash.slice(1)).get("mfa_token");
     if (fromGoogle) {
@@ -162,16 +160,7 @@ export default function LoginPage() {
 
       <div className="gap-2">
         <Button title="Log in" size="lg" fullWidth loading={loading} onClick={handleLogin} />
-        {google && (
-          <Button
-            title="Continue with Google"
-            variant="outline"
-            size="lg"
-            fullWidth
-            leftIcon="logo-google"
-            onClick={auth.signInWithGoogle}
-          />
-        )}
+        <GoogleSignIn />
         <AuthSwitchLink
           prompt="Don't have an account?"
           actionLabel="Register"

@@ -46,6 +46,7 @@ export function ProfileFields({ values, onChange, errors }: ProfileFieldsProps) 
         onChange={(gender) => onChange({ gender })}
         error={errors?.gender}
       />
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[160px_minmax(0,1fr)]">
       <Input
         label="Age"
         placeholder="How many trips around the sun?"
@@ -64,6 +65,7 @@ export function ProfileFields({ values, onChange, errors }: ProfileFieldsProps) 
         onChangeText={(occupation) => onChange({ occupation })}
         error={errors?.occupation}
       />
+      </div>
       <ChoiceField
         label="Favorite coffee"
         options={coffeeOptions}
@@ -86,13 +88,12 @@ type ChoiceFieldProps = {
 function ChoiceField({ label, options, value, onChange, error }: ChoiceFieldProps) {
   return (
     <div className="gap-2">
-      <Text variant="label">{label}</Text>
+      <Text variant="label" className="text-[16px]">{label}</Text>
       <div className="flex-row flex-wrap gap-2">
         {options.map((option) => (
           <Chip
             key={option}
             label={option}
-            size="sm"
             selected={option === value}
             onClick={() => onChange(option === value ? undefined : option)}
           />

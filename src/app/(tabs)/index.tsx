@@ -6,7 +6,6 @@ import { Redirect, router } from "@/lib/router";
 import { CardSlider } from "@/components/brand/card-slider";
 import { CoffeeTalkIllustration } from "@/components/brand/coffee-talk-illustration";
 import { Shape, type ShapeName } from "@/components/brand/shapes";
-import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { CafeVisitedCard } from "@/components/home/cafe-visited-card";
 import { NextCoffeeCard } from "@/components/home/next-coffee-card";
 import { Screen, Section } from "@/components/layout";
@@ -58,7 +57,6 @@ export default function HomePage() {
           right={
             // On desktop the sidebar has settings and the profile menu.
             <div className="flex-row items-center gap-2 md:hidden">
-              <ThemeToggle />
               <IconButton icon="settings-outline" aria-label="Settings" onClick={() => router.push("/settings")} />
               <EmojiAvatar emoji={profile.avatar} size="sm" />
             </div>

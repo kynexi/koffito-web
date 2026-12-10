@@ -4,16 +4,25 @@ import { Card, Icon, type IconName, Text, Toggle } from "@/components/ui";
 
 export type SettingsSectionProps = PropsWithChildren<{ title: string }>;
 
+export function SettingsHeading({ title, description }: { title: string; description?: string }) {
+  return (
+    <div className="gap-0.5 px-1">
+      <Text as="h2" className="font-display text-[24px] leading-8">
+        {title}
+      </Text>
+      {description && <Text tone="muted">{description}</Text>}
+    </div>
+  );
+}
+
 /** Titled card grouping `SettingsRow`s, with soft dividers between them. */
 export function SettingsSection({ title, children }: SettingsSectionProps) {
   const rows = Children.toArray(children);
 
   return (
-    <div className="gap-2">
-      <Text variant="label" tone="muted" className="px-2">
-        {title}
-      </Text>
-      <Card padding="none" className="px-4">
+    <div className="gap-3">
+      <SettingsHeading title={title} />
+      <Card padding="none" className="px-5">
         {rows.map((row, index) => (
           <div key={index}>
             {index > 0 && <div className="h-px bg-border" />}
@@ -40,19 +49,20 @@ export function SettingsRow({ icon, label, description, onClick, toggle, tone = 
   const destructive = tone === "error";
 
   const content = (
-    <div className="min-h-[60px] flex-row items-center gap-3 py-3">
-      <div className={destructive ? "h-10 w-10 items-center justify-center rounded-full bg-error-soft" : "h-10 w-10 items-center justify-center rounded-full bg-surface-muted"}>
-        <Icon name={icon} size={20} color={destructive ? "error" : "primary"} />
+    <div className="group/row min-h-[72px] flex-row items-center gap-4 py-3.5">
+      <div
+        className={
+          destructive
+            ? "h-11 w-11 items-center justify-center rounded-full bg-error-soft transition-all duration-300 group-hover/row:rotate-[-8deg] group-hover/row:rounded-[14px]"
+            : "h-11 w-11 items-center justify-center rounded-full bg-surface-muted transition-all duration-300 group-hover/row:rotate-[-8deg] group-hover/row:rounded-[14px] group-hover/row:bg-accent-soft"
+        }>
+        <Icon name={icon} size={21} color={destructive ? "error" : "primary"} />
       </div>
-      <div className="flex-1">
-        <Text variant="label" tone={destructive ? "error" : "default"}>
+      <div className="flex-1 gap-0.5">
+        <Text variant="label" tone={destructive ? "error" : "default"} className="text-[17px] leading-6">
           {label}
         </Text>
-        {description && (
-          <Text variant="caption" tone="muted">
-            {description}
-          </Text>
-        )}
+        {description && <Text tone="muted" className="text-[15px] leading-5">{description}</Text>}
       </div>
       {toggle ? (
         <Toggle aria-label={label} value={toggle.value} onValueChange={toggle.onChange} />

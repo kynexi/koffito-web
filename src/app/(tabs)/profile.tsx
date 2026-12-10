@@ -42,8 +42,7 @@ export default function ProfilePage() {
         action={
           <Button
             title="Edit profile"
-            variant="secondary"
-            size="sm"
+            variant="primary"
             leftIcon="create-outline"
             onClick={() => router.push("/survey-profile-settings")}
           />
